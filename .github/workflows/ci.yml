@@ -15,8 +15,6 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: backend/requirements*.txt
-      - name: Install CPU-only PyTorch (avoids multi-GB CUDA wheels)
-        run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - name: Install dependencies
         run: pip install -r backend/requirements-dev.txt
       - name: Tests

@@ -4,7 +4,7 @@ services:
     runtime: python
     rootDir: backend
     plan: free
-    buildCommand: pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt && python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('all-MiniLM-L6-v2'); import sys; sys.path.insert(0, '.'); from storage.knowledge_base import KnowledgeBase; kb = KnowledgeBase(); kb.load()"
+    buildCommand: pip install -r requirements.txt && python -c "import sys; sys.path.insert(0, '.'); from ingestion.embedder import get_model; get_model(); from storage.knowledge_base import KnowledgeBase; KnowledgeBase().load()"
     startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
     envVars:
       - key: CORS_ORIGINS

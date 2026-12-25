@@ -1,56 +1,44 @@
 """
-Embedding engine using sentence-transformers (local, no API key).
-Model: all-MiniLM-L6-v2  — fast, 384-dim, good for short technical text.
-Optimized for low-memory container environments (Render 512MB RAM).
+Embedding engine using fastembed (ONNX runtime, no PyTorch).
+Same model as before: all-MiniLM-L6-v2 (384 dimensions), mean pooled and normalised.
+Much smaller memory footprint, so it fits in a 512MB container.
 """
 
 import os
 
-# Limit CPU threads to 1 to avoid thread-pool memory explosion on multi-core hosts
-os.environ["OMP_NUM_THREADS"] = "1"
-os.environ["MKL_NUM_THREADS"] = "1"
-os.environ["OPENBLAS_NUM_THREADS"] = "1"
-os.environ["VECLIB_MAXIMUM_THREADS"] = "1"
-os.environ["NUMEXPR_NUM_THREADS"] = "1"
+for var in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS",
+            "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ[var] = "1"
 
 import numpy as np
-import torch
-from sentence_transformers import SentenceTransformer
+from fastembed import TextEmbedding
 
-# Limit PyTorch internal threads
-torch.set_num_threads(1)
-if hasattr(torch, "set_grad_enabled"):
-    torch.set_grad_enabled(False)
-
-_MODEL_NAME = "all-MiniLM-L6-v2"
-_model: SentenceTransformer | None = None
+_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+_CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".fastembed_cache")
+_model = None
 
 
-def get_model() -> SentenceTransformer:
+def get_model() -> TextEmbedding:
     global _model
     if _model is None:
         print(f"[Embedder] Loading model: {_MODEL_NAME}")
-        _model = SentenceTransformer(_MODEL_NAME, device="cpu")
-        _model.eval()
+        _model = TextEmbedding(model_name=_MODEL_NAME, cache_dir=_CACHE_DIR, threads=1)
         print("[Embedder] Model loaded.")
     return _model
 
 
+def _normalise(vectors: np.ndarray) -> np.ndarray:
+    norms = np.linalg.norm(vectors, axis=-1, keepdims=True)
+    return (vectors / np.maximum(norms, 1e-12)).astype("float32")
+
+
 def embed_text(text: str) -> np.ndarray:
     """Embed a single string. Returns shape (384,)."""
-    model = get_model()
-    with torch.no_grad():
-        return model.encode(text, convert_to_numpy=True, normalize_embeddings=True)
+    vec = np.array(list(get_model().embed([text])))[0]
+    return _normalise(vec)
 
 
 def embed_batch(texts: list[str]) -> np.ndarray:
-    """Embed a list of strings with minimal memory footprint (batch_size=2)."""
-    model = get_model()
-    with torch.no_grad():
-        return model.encode(
-            texts,
-            convert_to_numpy=True,
-            normalize_embeddings=True,
-            batch_size=2,
-            show_progress_bar=False,
-        )
+    """Embed a list of strings. Returns shape (n, 384)."""
+    vecs = np.array(list(get_model().embed(texts, batch_size=8)))
+    return _normalise(vecs)
