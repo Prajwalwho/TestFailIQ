@@ -33,6 +33,7 @@ from routes_eval import router as eval_router
 from storage.diagnosis_store import get_diagnosis_store
 from storage.faiss_store import FailureRecord, get_store
 from storage.knowledge_base import get_kb
+from storage.user_failures import restore_user_failures, save_user_failure
 
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 MAX_LOG_CHARS = 200_000
@@ -53,11 +54,12 @@ def _now() -> str:
 # ── Startup ──────────────────────────────────────────────────────────────────
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Pre-load models and index synthetic logs on first run."""
+    """Pre-load models, index synthetic logs on first run, and restore user-added failures."""
     store = get_store()
     get_kb()
     if store.size == 0:
         _ingest_synthetic_logs(store)
+    restore_user_failures(store)
     yield
 
 
@@ -158,6 +160,7 @@ def ingest(req: IngestRequest):
     store = get_store()
     store.add(record, parsed.to_search_text())
     store.save()
+    save_user_failure(record, parsed.to_search_text())
     return {"success": True, "id": record.id, "parsed": {
         "test_name": parsed.test_name,
         "module": parsed.module,
