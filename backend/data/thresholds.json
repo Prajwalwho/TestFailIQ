@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-22T05:54:03.654423+00:00",
+  "generated_at": "2026-12-25T05:20:42.926151+00:00",
   "variant": "error_only",
   "similar_min": 0.625,
   "kb_display_min": 0.5,
@@ -27,8 +27,8 @@
     },
     {
       "threshold": 0.4,
-      "precision": 0.365,
-      "answered": 74
+      "precision": 0.37,
+      "answered": 73
     },
     {
       "threshold": 0.425,

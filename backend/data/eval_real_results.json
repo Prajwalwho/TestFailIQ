@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-23T06:44:45.811506+00:00",
+  "generated_at": "2026-12-25T05:21:03.228267+00:00",
   "documents": 79,
   "queries": 49,
   "label_counts": {
@@ -156,17 +156,17 @@
     },
     "bm25 / no_names": {
       "n": 49,
-      "hit1_count": 30,
-      "hit_at_1": 0.612,
+      "hit1_count": 28,
+      "hit_at_1": 0.571,
       "hit1_ci": [
-        0.472,
-        0.736
+        0.433,
+        0.7
       ],
       "hit_at_3": 0.878,
-      "mrr": 0.75,
+      "mrr": 0.729,
       "per_label": {
         "environment_or_infra": {
-          "hits": 9,
+          "hits": 7,
           "total": 15
         },
         "assertion_failure": {
@@ -185,21 +185,21 @@
     },
     "hybrid / no_names": {
       "n": 49,
-      "hit1_count": 25,
-      "hit_at_1": 0.51,
+      "hit1_count": 24,
+      "hit_at_1": 0.49,
       "hit1_ci": [
-        0.375,
-        0.644
+        0.356,
+        0.625
       ],
       "hit_at_3": 0.898,
-      "mrr": 0.7,
+      "mrr": 0.686,
       "per_label": {
         "environment_or_infra": {
           "hits": 4,
           "total": 15
         },
         "assertion_failure": {
-          "hits": 7,
+          "hits": 6,
           "total": 13
         },
         "runtime_exception": {
