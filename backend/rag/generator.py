@@ -27,6 +27,7 @@ GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "").strip()
 GROQ_MODEL = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
 FALLBACK_MODE_MSG = "(KB fallback — Ollama/LLM unavailable)"
 FALLBACK_BAD_OUTPUT_MSG = "(KB fallback — invalid LLM output)"
+FALLBACK_GROQ_MSG = "(KB fallback — Groq unavailable)"
 TIMEOUT = int(os.environ.get("OLLAMA_TIMEOUT", "120"))  # seconds
 LOG_EXCERPT_CHARS = 1500
 
