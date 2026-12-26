@@ -17,7 +17,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -27,9 +27,11 @@ from pydantic import BaseModel, Field
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from ingestion.log_parser import parse_log
+from ingestion.redact import redact
 from rag.generator import generate_diagnosis
 from rag.retriever import retrieve
 from routes_eval import router as eval_router
+from security import diagnosis_slot, ingest_enabled, limit_diagnose, require_admin
 from storage.diagnosis_store import get_diagnosis_store
 from storage.faiss_store import FailureRecord, get_store
 from storage.knowledge_base import get_kb
@@ -138,13 +140,14 @@ class FeedbackRequest(BaseModel):
 # ── Routes ───────────────────────────────────────────────────────────────────
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "indexed_failures": get_store().size}
+    return {"status": "ok", "indexed_failures": get_store().size, "ingest_enabled": ingest_enabled()}
 
 
-@app.post("/api/ingest")
+@app.post("/api/ingest", dependencies=[Depends(require_admin)])
 def ingest(req: IngestRequest):
-    """Ingest a new CI log into the vector store."""
-    parsed = parse_log(req.log_text, test_name=req.test_name, module=req.module)
+    """Ingest a new CI log into the vector store (admin only; secrets are masked first)."""
+    log_text, _ = redact(req.log_text)
+    parsed = parse_log(log_text, test_name=req.test_name, module=req.module)
     record = FailureRecord(
         id=f"LOG-{uuid.uuid4().hex[:8].upper()}",
         test_name=parsed.test_name,
@@ -152,7 +155,7 @@ def ingest(req: IngestRequest):
         error_type=parsed.error_type,
         error_message=parsed.error_message,
         stacktrace=parsed.stacktrace,
-        log_text=req.log_text,
+        log_text=log_text,
         timestamp=_now(),
         known_issue_id=req.known_issue_id,
         resolution=req.resolution,
@@ -169,12 +172,14 @@ def ingest(req: IngestRequest):
     }}
 
 
-@app.post("/api/diagnose")
+@app.post("/api/diagnose", dependencies=[Depends(limit_diagnose)])
 def diagnose(req: DiagnoseRequest):
-    """Run full RAG pipeline: parse → retrieve → generate diagnosis."""
-    parsed = parse_log(req.log_text, test_name=req.test_name, module=req.module)
-    evidence = retrieve(parsed, top_k=req.top_k)
-    result = generate_diagnosis(parsed, evidence)
+    """Run full RAG pipeline: mask secrets → parse → retrieve → generate diagnosis."""
+    log_text, redactions = redact(req.log_text)
+    with diagnosis_slot():
+        parsed = parse_log(log_text, test_name=req.test_name, module=req.module)
+        evidence = retrieve(parsed, top_k=req.top_k)
+        result = generate_diagnosis(parsed, evidence)
 
     top_match_id = evidence.similar_failures[0][0].id if evidence.similar_failures else None
     dx = get_diagnosis_store().add(
@@ -190,6 +195,7 @@ def diagnose(req: DiagnoseRequest):
 
     return {
         "diagnosis_id": dx.id,
+        "redactions": redactions,
         "parsed_log": {
             "test_name": parsed.test_name,
             "module": parsed.module,
