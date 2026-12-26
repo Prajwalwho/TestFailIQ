@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "testfailiq"
+version = "0.1.0"
+description = "Diagnose failed CI logs: likely root cause, next steps and similar past failures"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+testfailiq = "testfailiq.cli:main"
+
+[tool.setuptools]
+packages = ["testfailiq"]

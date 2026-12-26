@@ -1,0 +1,22 @@
+# Save as .github/workflows/testfailiq.yml in your repository.
+# Change "CI" to the name of the workflow whose failures you want diagnosed.
+name: TestFailIQ
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+jobs:
+  diagnose:
+    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: Prajwalwho/TestFailIQ/action@main
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}

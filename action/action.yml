@@ -1,0 +1,36 @@
+name: "TestFailIQ"
+description: "Diagnose failed GitHub Actions jobs: likely root cause, next steps and similar past failures."
+author: "Prajwalwho"
+branding:
+  icon: "search"
+  color: "purple"
+
+inputs:
+  github-token:
+    description: "Token used to read job logs and comment on the pull request (use secrets.GITHUB_TOKEN)."
+    required: true
+  api-url:
+    description: "TestFailIQ API base URL. Set this when you self-host."
+    required: false
+    default: "https://testfailiq-backend.onrender.com"
+  run-id:
+    description: "Workflow run to diagnose. Defaults to the run that triggered a workflow_run event."
+    required: false
+    default: ""
+  max-jobs:
+    description: "How many failed jobs to diagnose."
+    required: false
+    default: "1"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Diagnose failed jobs
+      shell: bash
+      env:
+        TFIQ_GITHUB_TOKEN: ${{ inputs.github-token }}
+        INPUT_API_URL: ${{ inputs.api-url }}
+        INPUT_RUN_ID: ${{ inputs.run-id }}
+        INPUT_MAX_JOBS: ${{ inputs.max-jobs }}
+        PYTHONPATH: ${{ github.action_path }}/../cli
+      run: python3 -m testfailiq.action

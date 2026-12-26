@@ -21,6 +21,19 @@ jobs:
         working-directory: backend
         run: python -m pytest tests -q
 
+  cli:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pytest
+        run: pip install pytest
+      - name: Tests
+        working-directory: cli
+        run: python -m pytest tests -q
+
   frontend:
     runs-on: ubuntu-latest
     steps:
@@ -38,9 +51,9 @@ jobs:
         run: npm run build
 
   docker:
-    needs: [backend, frontend]
+    needs: [backend, cli, frontend]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Build images
-        run: docker compose build
+        run: docker compose build 
