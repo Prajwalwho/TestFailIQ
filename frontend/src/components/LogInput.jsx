@@ -1,6 +1,8 @@
-
 import { useState } from "react";
 import SAMPLE_LOGS from "../sampleLogs";
+
+// "Add to History" is an admin feature: hidden unless the app is built with VITE_ENABLE_INGEST=true.
+const CAN_INGEST = import.meta.env.VITE_ENABLE_INGEST === "true";
 
 export default function LogInput({ onDiagnose, onIngest, loading }) {
   const [logText, setLogText] = useState("");
@@ -8,11 +10,8 @@ export default function LogInput({ onDiagnose, onIngest, loading }) {
   const [module, setModule] = useState("");
   const [knownIssueId, setKnownIssueId] = useState("");
   const [resolution, setResolution] = useState("");
-  const [mode, setMode] = useState("diagnose"); // "diagnose" | "ingest"
-
-  function loadSample(log) {
-    setLogText(log);
-  }
+  const [modeState, setMode] = useState("diagnose"); // "diagnose" | "ingest"
+  const mode = CAN_INGEST ? modeState : "diagnose";
 
   function handleSubmit() {
     if (!logText.trim()) return;
@@ -40,42 +39,30 @@ export default function LogInput({ onDiagnose, onIngest, loading }) {
         <span>🔍</span> CI / Test Log Input
       </div>
 
-      {/* Mode toggle */}
-      <div className="tabs" style={{ marginBottom: "1rem" }}>
-        <button
-          className={`tab ${mode === "diagnose" ? "active" : ""}`}
-          onClick={() => setMode("diagnose")}
-        >
-          🧪 Diagnose
-        </button>
+      {CAN_INGEST && (
+        <div className="tabs" style={{ marginBottom: "1rem" }}>
+          <button
+            className={`tab ${mode === "diagnose" ? "active" : ""}`}
+            onClick={() => setMode("diagnose")}
+          >
+            🧪 Diagnose
+          </button>
+          <button
+            className={`tab ${mode === "ingest" ? "active" : ""}`}
+            onClick={() => setMode("ingest")}
+          >
+            📥 Add to History
+          </button>
+        </div>
+      )}
 
-        <button
-          className={`tab ${mode === "ingest" ? "active" : ""}`}
-          onClick={() => setMode("ingest")}
-        >
-          📥 Add to History
-        </button>
-      </div>
-
-      {/* Sample loaders */}
       <div style={{ marginBottom: "0.75rem" }}>
-        <span
-          style={{
-            fontSize: "0.75rem",
-            color: "var(--text-muted)",
-            marginRight: "0.5rem",
-          }}
-        >
+        <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginRight: "0.5rem" }}>
           Quick load:
         </span>
-
         <div className="samples-row">
           {SAMPLE_LOGS.map((s) => (
-            <button
-              key={s.label}
-              className="sample-btn"
-              onClick={() => loadSample(s.log)}
-            >
+            <button key={s.label} className="sample-btn" onClick={() => setLogText(s.log)}>
               {s.label}
             </button>
           ))}
@@ -87,9 +74,7 @@ export default function LogInput({ onDiagnose, onIngest, loading }) {
         placeholder={`Paste your CI log or test failure output here…
 
 Example:
-[ERROR] testFindById -- Time elapsed: 0.034 s <<< FAILURE!
-java.lang.NullPointerException: Cannot invoke method getEmail() on null object
-    at com.example.service.UserService.findById(UserService.java:48)`}
+E   ModuleNotFoundError: No module named 'tests.common'`}
         value={logText}
         onChange={(e) => setLogText(e.target.value)}
       />
@@ -101,7 +86,6 @@ java.lang.NullPointerException: Cannot invoke method getEmail() on null object
           value={testName}
           onChange={(e) => setTestName(e.target.value)}
         />
-
         <input
           className="input-field"
           placeholder="Module name (optional override)"
@@ -110,7 +94,6 @@ java.lang.NullPointerException: Cannot invoke method getEmail() on null object
         />
       </div>
 
-      {/* Additional fields for Add to History mode */}
       {mode === "ingest" && (
         <div className="input-row">
           <input
@@ -119,7 +102,6 @@ java.lang.NullPointerException: Cannot invoke method getEmail() on null object
             value={knownIssueId}
             onChange={(e) => setKnownIssueId(e.target.value)}
           />
-
           <input
             className="input-field"
             placeholder="How was it fixed? (optional)"
@@ -163,16 +145,15 @@ java.lang.NullPointerException: Cannot invoke method getEmail() on null object
           </button>
         )}
 
-        <span
-          style={{
-            fontSize: "0.8rem",
-            color: "var(--text-muted)",
-            marginLeft: "auto",
-          }}
-        >
+        <span style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginLeft: "auto" }}>
           {logText.split("\n").length} lines
         </span>
       </div>
+
+      <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "0.75rem" }}>
+        Logs are analysed by a hosted LLM (Groq). Common secrets such as tokens, passwords and emails are masked
+        automatically, but please don't paste confidential logs.
+      </p>
     </div>
   );
 }

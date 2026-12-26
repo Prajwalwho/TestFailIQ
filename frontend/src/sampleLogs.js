@@ -1,53 +1,56 @@
 const SAMPLE_LOGS = [
   {
-    label: "NullPointerException",
-    log: `[INFO]  Running UserServiceTest
-[INFO]  Tests run: 3, Failures: 1, Errors: 0
-[ERROR] testFindByIdReturnsUser -- Time elapsed: 0.034 s <<< FAILURE!
-java.lang.NullPointerException: Cannot invoke method getEmail() on null object
-    at com.example.service.UserService.findById(UserService.java:48)
-    at com.example.service.UserServiceTest.testFindByIdReturnsUser(UserServiceTest.java:32)
-[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0
-[INFO]  BUILD FAILURE`,
+    label: "Missing module · pytest",
+    log: `==================================== ERRORS ====================================
+_____________ ERROR collecting tests/components/dali/test_config_flow.py _____________
+ImportError while importing test module '/home/runner/work/core/core/tests/components/dali/test_config_flow.py'.
+Traceback:
+tests/components/dali/test_config_flow.py:5: in <module>
+    from tests.common import MockConfigEntry
+E   ModuleNotFoundError: No module named 'tests.common'
+=========================== short test summary info ============================
+ERROR tests/components/dali/test_config_flow.py`,
   },
   {
-    label: "DB Connection Timeout",
-    log: `[INFO]  Running DatabaseIntegrationTest
-[ERROR] testSaveAndRetrieveUser -- Time elapsed: 30.001 s <<< ERROR!
-com.zaxxer.hikari.pool.HikariPool$PoolInitializationException: Failed to initialize pool: Connection timeout
-Caused by: java.sql.SQLException: Timeout waiting for connection from pool (connectionTimeout=30000ms)
-    at com.example.db.DatabaseIntegrationTest.testSaveAndRetrieveUser(DatabaseIntegrationTest.java:55)
-[INFO]  BUILD FAILURE`,
+    label: "Regex mismatch · pytest",
+    log: `=================================== FAILURES ===================================
+____________ test_callback_registered_once ____________
+
+    def test_callback_registered_once():
+>       with pytest.raises(ValueError, match="Only one OnePerEstimatorCallback"):
+            est.fit(X, y)
+E       AssertionError: Regex pattern did not match.
+E        Regex: 'Only one OnePerEstimatorCallback can be registered to an estimator.'
+E        Input: 'Only a single OnePerEstimatorCallback instance can be registered to a given estimator. Got 2.'
+
+sklearn/callback/tests/test_base.py:88: AssertionError`,
   },
   {
-    label: "FloatingPoint AssertionError",
-    log: `[INFO]  Running PaymentServiceTest
-[ERROR] testCalculateTotalWithTax -- Time elapsed: 0.012 s <<< FAILURE!
-org.opentest4j.AssertionFailedError: expected: <10.005> but was: <10.004999999999999>
-    at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
-    at com.example.service.PaymentServiceTest.testCalculateTotalWithTax(PaymentServiceTest.java:67)
-[INFO]  BUILD FAILURE`,
+    label: "Array device · pytest",
+    log: `=================================== FAILURES ===================================
+_______________________ test_take_along_axis_device _______________________
+
+    def test_take_along_axis_device(xp):
+>       result = take_along_axis(x, idx, axis=0)
+E               ValueError: Array indexing is only allowed when array to be indexed and all indexing arrays are on the same device.
+
+sklearn/utils/tests/test_array_api.py:210: ValueError
+=========================== short test summary info ============================
+FAILED sklearn/utils/tests/test_array_api.py::test_take_along_axis_device - ValueError: Array indexing is only allowed when array to be indexed and all indexing arrays are on the same device.`,
   },
   {
-    label: "StackOverflowError",
-    log: `[INFO]  Running RecursiveParserTest
-[ERROR] testParseDeepNestedJson -- Time elapsed: 0.198 s <<< ERROR!
-java.lang.StackOverflowError
-    at com.example.parser.RecursiveParser.parse(RecursiveParser.java:55)
-    at com.example.parser.RecursiveParser.parse(RecursiveParser.java:67)
-    at com.example.parser.RecursiveParser.parse(RecursiveParser.java:67)
-    ... (truncated, 512 identical frames)
-[INFO]  BUILD FAILURE`,
+    label: "Compile error · Gradle",
+    log: `> Task :documentation:compileToolsJava FAILED
+/home/runner/work/junit/junit/documentation/src/tools/java/ApiReportGenerator.java:160: error: cannot find symbol
+                        .filter(it -> !it.getAnnotationInfo(API.class).isInherited())
+                                          ^
+  symbol:   method getAnnotationInfo(Class<API>)`,
   },
   {
-    label: "SMTP ConnectException",
-    log: `[INFO]  Running NotificationServiceTest
-[ERROR] testSendWelcomeEmail -- Time elapsed: 10.003 s <<< ERROR!
-org.springframework.mail.MailSendException: Mail server connection failed
-    java.net.ConnectException: Connection refused (Connection refused)
-    at com.example.notification.NotificationService.sendWelcomeEmail(NotificationService.java:73)
-[INFO]  SMTP host: localhost, port: 25 -- connection refused
-[INFO]  BUILD FAILURE`,
+    label: "Runner closed · Vitest",
+    log: ` FAIL  playground/hmr/__tests__/hmr.spec.ts > delete file should not break hmr
+Error: Vite module runner has been closed.
+ ❯ playground/hmr/__tests__/hmr.spec.ts:12:5`,
   },
 ];
 

@@ -16,7 +16,7 @@ async function request(path, options = {}, { optional = false } = {}) {
     } catch {
       /* response had no JSON body */
     }
-    throw new Error(detail ? `${path} failed (${r.status}): ${detail}` : `${path} failed (${r.status})`);
+    throw new Error(detail ? `${detail} (${r.status})` : `${path} failed (${r.status})`);
   }
   return r.json();
 }
@@ -32,8 +32,13 @@ export const apiHealth = () => request("/health");
 export const apiDiagnose = ({ log_text, test_name, module, top_k = 5 }) =>
   request("/diagnose", post({ log_text, test_name, module, top_k }));
 
-export const apiIngest = ({ log_text, test_name, module, known_issue_id, resolution }) =>
-  request("/ingest", post({ log_text, test_name, module, known_issue_id, resolution }));
+// Admin-only on the server. Only works locally when VITE_ADMIN_TOKEN matches the server's ADMIN_TOKEN.
+export const apiIngest = ({ log_text, test_name, module, known_issue_id, resolution }) => {
+  const options = post({ log_text, test_name, module, known_issue_id, resolution });
+  const token = import.meta.env.VITE_ADMIN_TOKEN;
+  if (token) options.headers["X-Admin-Token"] = token;
+  return request("/ingest", options);
+};
 
 export const apiFailures = () => request("/failures");
 export const apiKnowledge = () => request("/knowledge");
