@@ -24,3 +24,4 @@ backend/data/faiss_store_backup/
 backend/data/faiss_store/rebuild_backup/
 backend/data/faiss_store_with_real_logs/
 backend/.fastembed_cache/
+backend/local.ps1
