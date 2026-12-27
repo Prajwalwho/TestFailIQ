@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T05:21:03.228267+00:00",
+  "generated_at": "2026-12-26T22:12:27.458300+00:00",
   "documents": 79,
   "queries": 49,
   "label_counts": {
@@ -117,6 +117,35 @@
         },
         "runtime_exception": {
           "hits": 1,
+          "total": 6
+        },
+        "build_or_compile": {
+          "hits": 14,
+          "total": 15
+        }
+      }
+    },
+    "embedding / error_norm": {
+      "n": 49,
+      "hit1_count": 37,
+      "hit_at_1": 0.755,
+      "hit1_ci": [
+        0.619,
+        0.854
+      ],
+      "hit_at_3": 0.959,
+      "mrr": 0.846,
+      "per_label": {
+        "environment_or_infra": {
+          "hits": 7,
+          "total": 15
+        },
+        "assertion_failure": {
+          "hits": 12,
+          "total": 13
+        },
+        "runtime_exception": {
+          "hits": 4,
           "total": 6
         },
         "build_or_compile": {

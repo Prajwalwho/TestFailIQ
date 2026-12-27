@@ -239,7 +239,7 @@ def test_overrides_win():
 
 def test_search_text_variants():
     p = parse_log(JAVA_NPE)
-    assert set(VARIANTS) == {"full", "no_names", "no_names_norm", "error_only", "raw_head"}
+    assert set(VARIANTS) == {"full", "no_names", "no_names_norm", "error_only", "error_norm", "raw_head"}
     assert DEFAULT_VARIANT in VARIANTS
     assert p.to_search_text() == p.to_search_text(DEFAULT_VARIANT)
     assert p.to_search_text("not-a-variant") == p.to_search_text("full")

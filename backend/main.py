@@ -138,9 +138,23 @@ class FeedbackRequest(BaseModel):
 
 
 # ── Routes ───────────────────────────────────────────────────────────────────
+def _peak_memory_mb():
+    """Peak resident memory of this process in MB (Linux only; None elsewhere)."""
+    try:
+        import resource
+        return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1)
+    except Exception:
+        return None
+
+
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "indexed_failures": get_store().size, "ingest_enabled": ingest_enabled()}
+    return {
+        "status": "ok",
+        "indexed_failures": get_store().size,
+        "ingest_enabled": ingest_enabled(),
+        "peak_memory_mb": _peak_memory_mb(),
+    }
 
 
 @app.post("/api/ingest", dependencies=[Depends(require_admin)])

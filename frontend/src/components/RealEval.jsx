@@ -21,6 +21,7 @@ const LABELS = {
   "embedding / no_names": "Embeddings · without test and module names",
   "embedding / no_names_norm": "Embeddings · names removed, numbers normalised",
   "embedding / error_only": "Embeddings · error line only (used by the app)",
+  "embedding / error_norm": "Embeddings · error line, quoted names masked",
   "embedding / raw_head": "Embeddings · raw log head",
   "bm25 / no_names": "BM25 keyword search",
   "hybrid / no_names": "Hybrid (embeddings + BM25)",

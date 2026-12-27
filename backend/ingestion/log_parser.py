@@ -10,10 +10,11 @@ import re
 from dataclasses import dataclass, field
 from typing import Optional
 
-# Which text is embedded for similarity search. "error_only" won the real-data evaluation
-# (evaluation/run_real_eval.py). After changing this, run ingest_real_logs.py to re-embed the index.
-DEFAULT_VARIANT = "error_only"
-VARIANTS = ("full", "no_names", "no_names_norm", "error_only", "raw_head")
+# Which text is embedded for similarity search. "error_norm" (error line with quoted names masked) won
+# the real-data evaluation (evaluation/run_real_eval.py). After changing this, run build_public_index.py
+# to re-embed the index and tune_thresholds.py to re-tune the thresholds.
+DEFAULT_VARIANT = "error_norm"
+VARIANTS = ("full", "no_names", "no_names_norm", "error_only", "error_norm", "raw_head")
 
 _NORMALIZERS = [
     (re.compile(r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b"), "UUID"),
@@ -28,6 +29,14 @@ def normalize(text: str) -> str:
     for pattern, token in _NORMALIZERS:
         text = pattern.sub(token, text)
     return text
+
+
+_QUOTED = re.compile(r"'[^'\n]{1,80}'|\"[^\"\n]{1,80}\"|`[^`\n]{1,80}`")
+
+
+def normalize_message(text: str) -> str:
+    """Mask quoted names, then volatile tokens, so 'No module named x' looks the same for every x."""
+    return normalize(_QUOTED.sub("<X>", text))
 
 
 @dataclass
@@ -47,6 +56,8 @@ class ParsedLog:
         error = f"Error: {self.error_type}: {self.error_message}"
         if variant == "error_only":
             return error
+        if variant == "error_norm":
+            return f"Error: {self.error_type}: {normalize_message(self.error_message)}"
         if variant == "raw_head":
             return self.raw_log[:1000]
         if variant in ("no_names", "no_names_norm"):

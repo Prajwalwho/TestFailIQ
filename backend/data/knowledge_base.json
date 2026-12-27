@@ -1,122 +1,171 @@
 [
   {
     "id": "KB-001",
-    "title": "NullPointerException in UserService.findById",
+    "title": "NullPointerException from a missing value (null return or empty Optional)",
     "error_type": "NullPointerException",
-    "module": "UserService",
-    "description": "findById returns null when user does not exist in DB. Callers assume non-null return.",
-    "root_cause": "UserRepository.findById returns Optional<User> but callers call .get() without checking isPresent().",
-    "resolution": "Wrap with Optional.ifPresent() or use .orElseThrow(). Add null guard in UserService.findById before returning.",
-    "fix_snippet": "return userRepository.findById(id).orElseThrow(() -> new UserNotFoundException(id));",
-    "tags": ["null-pointer", "java", "user-service", "optional"],
+    "module": "Java",
+    "description": "A lookup returns null or an empty Optional and the caller dereferences it without checking, so the test fails with a NullPointerException.",
+    "root_cause": "The repository or service method can return no value, but the caller calls .get() or a method on the result without handling the empty case.",
+    "resolution": "Handle the empty case explicitly with orElseThrow, orElse or ifPresent, and make the method contract (nullable or not) clear.",
+    "fix_snippet": "return repository.findById(id).orElseThrow(() -> new NotFoundException(id));",
+    "tags": [
+      "null-pointer",
+      "java",
+      "optional",
+      "null-check"
+    ],
     "category": "runtime_exception"
   },
   {
     "id": "KB-002",
-    "title": "Database connection timeout during integration tests",
+    "title": "Database connection pool exhausted during integration tests",
     "error_type": "ConnectionTimeoutException",
-    "module": "DatabaseConfig",
-    "description": "Integration tests fail intermittently with connection timeout when connection pool is exhausted.",
-    "root_cause": "Tests open DB connections but don't release them. Connection pool (max=5) gets exhausted after a few parallel test runs.",
-    "resolution": "Annotate test class with @Transactional to auto-rollback, or close connections explicitly in @AfterEach. Increase pool size in test config.",
+    "module": "Database",
+    "description": "Integration tests fail intermittently with a connection timeout when the connection pool is exhausted.",
+    "root_cause": "Tests open connections or transactions and do not release them, so a small pool (for example 5) runs out when tests run in parallel.",
+    "resolution": "Close connections in teardown or use transactional tests that roll back, and size the pool for the test configuration.",
     "fix_snippet": "@AfterEach void cleanup() { entityManager.close(); }",
-    "tags": ["database", "connection-pool", "integration-test", "timeout"],
+    "tags": [
+      "database",
+      "connection-pool",
+      "integration-test",
+      "timeout"
+    ],
     "category": "environment_or_infra"
   },
   {
     "id": "KB-003",
-    "title": "AssertionError in PaymentService — amount rounding mismatch",
+    "title": "Floating-point rounding mismatch in numeric assertions",
     "error_type": "AssertionError",
-    "module": "PaymentService",
-    "description": "Payment amount assertions fail due to floating-point precision differences.",
-    "root_cause": "Double arithmetic introduces floating-point errors. assertEquals(expected, actual) fails for values like 10.005 vs 10.004999999.",
-    "resolution": "Use BigDecimal for monetary values. Replace assertEquals with assertThat(...).isCloseTo(expected, within(0.01)).",
+    "module": "Numeric",
+    "description": "assertEquals on doubles fails for values such as 10.005 versus 10.004999999.",
+    "root_cause": "Binary floating-point cannot represent most decimal values exactly, so the results of arithmetic differ in the last digits.",
+    "resolution": "Use BigDecimal for money, and compare floating-point values with a tolerance instead of exact equality.",
     "fix_snippet": "assertThat(actual).isCloseTo(expected, within(new BigDecimal(\"0.01\")));",
-    "tags": ["assertion", "floating-point", "bigdecimal", "payment"],
+    "tags": [
+      "assertion",
+      "floating-point",
+      "bigdecimal",
+      "tolerance"
+    ],
     "category": "assertion_failure"
   },
   {
     "id": "KB-004",
-    "title": "Timeout in AuthService — token validation too slow",
+    "title": "Slow per-test setup makes tests time out (for example RSA key generation)",
     "error_type": "TimeoutException",
-    "module": "AuthService",
-    "description": "Token validation tests time out when running against a real JWT with RSA-4096 keys.",
-    "root_cause": "RSA-4096 key generation in @BeforeEach runs on every test case. Key generation takes ~800ms per test.",
-    "resolution": "Move key generation to @BeforeAll (static). Cache the KeyPair across tests. Use RSA-2048 for test environments.",
+    "module": "TestSetup",
+    "description": "Tests time out because an expensive operation, such as generating a 4096-bit RSA key, runs before every test.",
+    "root_cause": "The expensive setup sits in a per-test method, so it repeats for each test case (roughly 800 ms each for RSA-4096).",
+    "resolution": "Move the setup to a once-per-class hook, cache the result, and use smaller keys or parameters in test environments.",
     "fix_snippet": "@BeforeAll static void setupKeys() { testKeyPair = KeyPairGenerator.getInstance(\"RSA\").generateKeyPair(); }",
-    "tags": ["timeout", "jwt", "rsa", "auth", "performance"],
+    "tags": [
+      "timeout",
+      "setup",
+      "performance",
+      "rsa"
+    ],
     "category": "environment_or_infra"
   },
   {
     "id": "KB-005",
-    "title": "IndexOutOfBoundsException in OrderProcessor",
+    "title": "IndexOutOfBoundsException on an empty list",
     "error_type": "IndexOutOfBoundsException",
-    "module": "OrderProcessor",
-    "description": "OrderProcessor fails when processing an empty order list.",
-    "root_cause": "Code accesses orders.get(0) without checking if the list is empty. Empty orders passed from upstream mock.",
-    "resolution": "Add isEmpty() guard before accessing list elements. Update mock to reflect realistic non-empty input or handle empty case explicitly.",
+    "module": "Collections",
+    "description": "Code reads the first element of a list that is empty, for example when a mock or an upstream call returns no items.",
+    "root_cause": "orders.get(0) is called without checking that the list has any elements.",
+    "resolution": "Check isEmpty() first or handle the empty case, and make test data and mocks realistic.",
     "fix_snippet": "if (orders.isEmpty()) return Collections.emptyList();",
-    "tags": ["index-out-of-bounds", "list", "empty-check", "order-processor"],
+    "tags": [
+      "index-out-of-bounds",
+      "list",
+      "empty-check"
+    ],
     "category": "runtime_exception"
   },
   {
     "id": "KB-006",
-    "title": "ConcurrentModificationException in CacheManager",
+    "title": "ConcurrentModificationException while iterating a shared collection",
     "error_type": "ConcurrentModificationException",
-    "module": "CacheManager",
-    "description": "Cache eviction tests fail with ConcurrentModificationException during iteration.",
-    "root_cause": "Test thread modifies HashMap while another thread iterates it during eviction. HashMap is not thread-safe.",
-    "resolution": "Replace HashMap with ConcurrentHashMap. Use iterator.remove() for safe removal during iteration.",
+    "module": "Concurrency",
+    "description": "Tests fail with ConcurrentModificationException when one thread modifies a HashMap while another iterates over it.",
+    "root_cause": "HashMap and ArrayList are not thread-safe, and modifying them during iteration is not allowed.",
+    "resolution": "Use ConcurrentHashMap or another concurrent collection, and remove items through the iterator.",
     "fix_snippet": "private final Map<String, Object> cache = new ConcurrentHashMap<>();",
-    "tags": ["concurrent", "thread-safety", "cache", "hashmap"],
+    "tags": [
+      "concurrent",
+      "thread-safety",
+      "hashmap",
+      "iteration"
+    ],
     "category": "environment_or_infra"
   },
   {
     "id": "KB-007",
-    "title": "StackOverflowError in RecursiveParser",
+    "title": "StackOverflowError from unbounded recursion",
     "error_type": "StackOverflowError",
-    "module": "RecursiveParser",
-    "description": "Parser tests fail with StackOverflowError on deeply nested JSON input.",
-    "root_cause": "Recursive parse() method has no depth limit. Deeply nested test fixtures (depth > 500) exhaust the JVM stack.",
-    "resolution": "Add a maxDepth parameter. Throw ParseException when depth exceeds threshold. Use iterative parsing with an explicit stack for deep structures.",
+    "module": "Recursion",
+    "description": "Deeply nested input (for example JSON nested 500 levels) exhausts the JVM stack in a recursive method.",
+    "root_cause": "The recursive method has no depth limit, so deep fixtures overflow the stack.",
+    "resolution": "Add a maximum depth and fail with a clear error, or rewrite the algorithm iteratively with an explicit stack.",
     "fix_snippet": "if (depth > MAX_DEPTH) throw new ParseException(\"Max nesting depth exceeded: \" + MAX_DEPTH);",
-    "tags": ["stack-overflow", "recursion", "parser", "json", "depth-limit"],
+    "tags": [
+      "stack-overflow",
+      "recursion",
+      "depth-limit",
+      "parser"
+    ],
     "category": "runtime_exception"
   },
   {
     "id": "KB-008",
-    "title": "FileNotFoundException in ReportGenerator",
+    "title": "FileNotFoundException because an output directory does not exist on CI",
     "error_type": "FileNotFoundException",
-    "module": "ReportGenerator",
-    "description": "Report generation tests fail because the output directory doesn't exist.",
-    "root_cause": "ReportGenerator assumes /reports/ directory exists. In CI, the directory is not pre-created.",
-    "resolution": "Add Files.createDirectories(outputPath.getParent()) before writing. Alternatively, create the directory in CI pipeline setup.",
+    "module": "FileSystem",
+    "description": "Tests that write files fail because the output directory is not created on the CI runner.",
+    "root_cause": "The code assumes a directory such as /reports exists, which is true on a developer machine but not on a clean runner.",
+    "resolution": "Create the parent directories before writing, or create them in the CI setup step.",
     "fix_snippet": "Files.createDirectories(outputPath.getParent()); Files.write(outputPath, content.getBytes());",
-    "tags": ["file-not-found", "io", "ci", "directory", "report"],
+    "tags": [
+      "file-not-found",
+      "io",
+      "ci",
+      "directory"
+    ],
     "category": "environment_or_infra"
   },
   {
     "id": "KB-009",
-    "title": "ClassCastException in PluginLoader",
+    "title": "ClassCastException from a plugin built against a different interface version",
     "error_type": "ClassCastException",
-    "module": "PluginLoader",
-    "description": "Plugin loading fails when a plugin JAR was compiled against a different interface version.",
-    "root_cause": "PluginInterface was updated (new method added) but plugin JAR was not recompiled. ClassLoader loads the old class.",
-    "resolution": "Add version check on plugin load. Enforce interface version compatibility. Recompile all plugins after interface changes.",
+    "module": "ClassLoading",
+    "description": "Loading a plugin or library fails when it was compiled against an older version of an interface.",
+    "root_cause": "The interface gained a method or changed, but the plugin jar was not rebuilt, so the loaded class does not match the expected type.",
+    "resolution": "Check the version at load time and rebuild all plugins whenever the shared interface changes.",
     "fix_snippet": "if (!plugin.getVersion().equals(REQUIRED_VERSION)) throw new PluginVersionMismatchException();",
-    "tags": ["class-cast", "plugin", "classloader", "version-mismatch"],
+    "tags": [
+      "class-cast",
+      "plugin",
+      "classloader",
+      "version-mismatch"
+    ],
     "category": "dependency_or_import"
   },
   {
     "id": "KB-010",
-    "title": "HTTP 500 in NotificationService — SMTP connection refused",
+    "title": "Connection refused to a service that is not running in the test environment",
     "error_type": "ConnectException",
-    "module": "NotificationService",
-    "description": "Notification tests fail because the test environment has no SMTP server running.",
-    "root_cause": "NotificationService tries to connect to real SMTP (localhost:25) in tests. No mock is configured.",
-    "resolution": "Mock the JavaMailSender or use GreenMail for integration tests. Profile-separate SMTP config so tests use a mock sender.",
-    "fix_snippet": "@MockBean JavaMailSender mailSender; // in test class",
-    "tags": ["smtp", "connection-refused", "mock", "notification", "email"],
+    "module": "Network",
+    "description": "Tests fail with Connection refused because they call a real service (for example SMTP on localhost:25) that does not exist on the runner.",
+    "root_cause": "The code connects to a real external service and no mock, container or fake is configured for tests.",
+    "resolution": "Mock the client or use a fake or container (for example GreenMail for email), and keep test and production configuration separate.",
+    "fix_snippet": "@MockBean JavaMailSender mailSender; // in the test class",
+    "tags": [
+      "connection-refused",
+      "mock",
+      "network",
+      "smtp"
+    ],
     "category": "environment_or_infra"
   },
   {
@@ -128,7 +177,13 @@
     "root_cause": "The dependency is missing from the requirements or lock file, is an optional extra that CI does not install, or the runner uses a different Python version than local development.",
     "resolution": "Add the package to the test requirements or install the extra. Pin versions in a lock file and make CI install from it. Check the Python version matrix.",
     "fix_snippet": "pip install -e \".[test]\" && python -m pytest",
-    "tags": ["python", "import-error", "dependency", "pytest", "collection"],
+    "tags": [
+      "python",
+      "import-error",
+      "dependency",
+      "pytest",
+      "collection"
+    ],
     "category": "dependency_or_import"
   },
   {
@@ -140,7 +195,14 @@
     "root_cause": "Two modules resolve different versions of the same library, for example an old junit-platform-commons next to newer engine and launcher artifacts, so classes from one version call classes missing in another.",
     "resolution": "Align all modules of the library to one version using a BOM or dependencyManagement. Run the dependency tree task to find the stray version and exclude or upgrade it.",
     "fix_snippet": "mvn dependency:tree -Dincludes=org.junit.platform",
-    "tags": ["junit", "classpath", "version-conflict", "maven", "gradle", "java"],
+    "tags": [
+      "junit",
+      "classpath",
+      "version-conflict",
+      "maven",
+      "gradle",
+      "java"
+    ],
     "category": "dependency_or_import"
   },
   {
@@ -152,7 +214,12 @@
     "root_cause": "Two modules import each other at import time, or a local file named like a library hides the real package.",
     "resolution": "Move the import inside the function that needs it, extract shared code into a third module, or rename the shadowing file.",
     "fix_snippet": "def build(): from pkg.helpers import make  # import lazily to break the cycle",
-    "tags": ["python", "import-error", "circular-import", "shadowing"],
+    "tags": [
+      "python",
+      "import-error",
+      "circular-import",
+      "shadowing"
+    ],
     "category": "dependency_or_import"
   },
   {
@@ -164,7 +231,13 @@
     "root_cause": "The code or a build tool uses an API that exists only in some JDK versions or vendors, or a library whose API changed between versions.",
     "resolution": "Compile against the lowest supported JDK, guard version-specific APIs behind a compatibility layer, or exclude the tool task from the failing matrix entry.",
     "fix_snippet": "javac --release 17 -Xlint:all Tool.java",
-    "tags": ["java", "compile", "jdk", "cannot-find-symbol", "matrix"],
+    "tags": [
+      "java",
+      "compile",
+      "jdk",
+      "cannot-find-symbol",
+      "matrix"
+    ],
     "category": "build_or_compile"
   },
   {
@@ -176,7 +249,13 @@
     "root_cause": "Type definitions changed in a minor release, or the lock file resolves a newer types version in CI than locally.",
     "resolution": "Pin the types package version, update call sites to the new signature, and commit the lock file so CI and local resolve identical versions.",
     "fix_snippet": "npm ci && npx tsc --noEmit",
-    "tags": ["typescript", "types", "upgrade", "compile", "ci"],
+    "tags": [
+      "typescript",
+      "types",
+      "upgrade",
+      "compile",
+      "ci"
+    ],
     "category": "build_or_compile"
   },
   {
@@ -188,7 +267,13 @@
     "root_cause": "The source uses syntax that is newer than the oldest runtime in the CI matrix.",
     "resolution": "Raise the minimum supported version in the project metadata, drop the old matrix entry, or rewrite the code with older syntax.",
     "fix_snippet": "python_requires='>=3.10'",
-    "tags": ["syntax", "python-version", "node-version", "matrix", "compile"],
+    "tags": [
+      "syntax",
+      "python-version",
+      "node-version",
+      "matrix",
+      "compile"
+    ],
     "category": "build_or_compile"
   },
   {
@@ -200,7 +285,14 @@
     "root_cause": "macOS temp directories are symlinks (/var points to /private/var) and Windows uses different separators, so string comparison fails although both paths name the same file.",
     "resolution": "Compare canonical paths (toRealPath) or Path objects instead of strings, and avoid hard-coded separators in expected values.",
     "fix_snippet": "assertEquals(expected.toRealPath(), actual.toRealPath());",
-    "tags": ["assertion", "path", "macos", "windows", "symlink", "platform"],
+    "tags": [
+      "assertion",
+      "path",
+      "macos",
+      "windows",
+      "symlink",
+      "platform"
+    ],
     "category": "assertion_failure"
   },
   {
@@ -212,7 +304,12 @@
     "root_cause": "Rendered output or serialised data changed on purpose or through a dependency upgrade, but the stored snapshot was not updated.",
     "resolution": "Review the diff. If the change is intended update the snapshot and commit it; otherwise fix the regression that changed the output.",
     "fix_snippet": "npx jest -u path/to/test",
-    "tags": ["snapshot", "jest", "golden-file", "assertion"],
+    "tags": [
+      "snapshot",
+      "jest",
+      "golden-file",
+      "assertion"
+    ],
     "category": "assertion_failure"
   },
   {
@@ -224,7 +321,14 @@
     "root_cause": "An async operation still runs after the test environment is torn down. The test does not await it, or the server closes before pending requests finish.",
     "resolution": "Await all pending promises before teardown, close servers in afterAll after in-flight work completes, and only then consider a retry.",
     "fix_snippet": "afterAll(async () => { await server.close(); });",
-    "tags": ["flaky", "race", "async", "teardown", "vite", "intermittent"],
+    "tags": [
+      "flaky",
+      "race",
+      "async",
+      "teardown",
+      "vite",
+      "intermittent"
+    ],
     "category": "environment_or_infra"
   },
   {
@@ -236,7 +340,13 @@
     "root_cause": "CI runners are slower and shared, or a subprocess or interactive prompt never produces the expected output so the wait hits its limit.",
     "resolution": "Increase the timeout on CI, wait for a condition instead of sleeping, and capture subprocess output to see where it stalls.",
     "fix_snippet": "child.expect('(Pdb)', timeout=30)",
-    "tags": ["timeout", "ci", "subprocess", "pexpect", "flaky"],
+    "tags": [
+      "timeout",
+      "ci",
+      "subprocess",
+      "pexpect",
+      "flaky"
+    ],
     "category": "environment_or_infra"
   },
   {
@@ -248,7 +358,13 @@
     "root_cause": "The forked test JVM died, usually from running out of memory or being killed by the runner, so Gradle lost its connection to the worker.",
     "resolution": "Raise the test JVM heap, reduce test parallelism, look for runaway memory in the failing module, and check the worker crash output.",
     "fix_snippet": "tasks.withType(Test) { maxHeapSize = '2g'; maxParallelForks = 2 }",
-    "tags": ["gradle", "worker", "jvm", "oom", "crash"],
+    "tags": [
+      "gradle",
+      "worker",
+      "jvm",
+      "oom",
+      "crash"
+    ],
     "category": "environment_or_infra"
   },
   {
@@ -260,7 +376,14 @@
     "root_cause": "A transient network failure truncated the download, or the build cache contains a partial archive.",
     "resolution": "Clear the cache and retry, add retries to the install step, and mirror critical packages if the registry is unreliable.",
     "fix_snippet": "npm ci --prefer-offline --fetch-retries=5",
-    "tags": ["network", "download", "cache", "registry", "flaky", "install"],
+    "tags": [
+      "network",
+      "download",
+      "cache",
+      "registry",
+      "flaky",
+      "install"
+    ],
     "category": "environment_or_infra"
   },
   {
@@ -272,7 +395,13 @@
     "root_cause": "The library changed an argument or removed a deprecated option, and the test or code still uses the old call.",
     "resolution": "Read the library changelog, update the call to the new parameter, and pin an upper version bound until the code is migrated.",
     "fix_snippet": "model = Lasso(alpha=1.0)  # use the new parameter name",
-    "tags": ["valueerror", "deprecation", "upgrade", "numpy", "scikit-learn"],
+    "tags": [
+      "valueerror",
+      "deprecation",
+      "upgrade",
+      "numpy",
+      "scikit-learn"
+    ],
     "category": "runtime_exception"
   },
   {
@@ -284,7 +413,13 @@
     "root_cause": "Secrets are not exposed to workflows triggered by forks, or the variable is defined locally but missing in the CI configuration.",
     "resolution": "Define the variable in the CI settings, skip or mock tests that need secrets on forks, and fail early with a clear message.",
     "fix_snippet": "@pytest.mark.skipif(not os.environ.get('API_TOKEN'), reason='needs secret')",
-    "tags": ["environment-variable", "secrets", "credentials", "fork", "config"],
+    "tags": [
+      "environment-variable",
+      "secrets",
+      "credentials",
+      "fork",
+      "config"
+    ],
     "category": "environment_or_infra"
   },
   {
@@ -296,7 +431,13 @@
     "root_cause": "A lookup, regex match or API call returned None and the result was used without a check, often because a mock or fixture is incomplete.",
     "resolution": "Check the value before use, make the function raise a clear error, and fix the mock or fixture that returns None.",
     "fix_snippet": "match = pattern.search(text); assert match is not None, 'pattern did not match'",
-    "tags": ["none", "attribute-error", "python", "mock", "fixture"],
+    "tags": [
+      "none",
+      "attribute-error",
+      "python",
+      "mock",
+      "fixture"
+    ],
     "category": "runtime_exception"
   },
   {
@@ -308,7 +449,496 @@
     "root_cause": "The test suite or build exceeds the runner's memory or disk, often from large fixtures, unbounded caches or leftover build artifacts.",
     "resolution": "Increase the heap, split the suite, clean caches between jobs, and use smaller fixtures.",
     "fix_snippet": "NODE_OPTIONS=--max-old-space-size=4096 npm test",
-    "tags": ["oom", "memory", "disk", "runner", "resources"],
+    "tags": [
+      "oom",
+      "memory",
+      "disk",
+      "runner",
+      "resources"
+    ],
+    "category": "environment_or_infra"
+  },
+  {
+    "id": "KB-027",
+    "title": "ImportError: cannot import name from a library after an upgrade",
+    "error_type": "ImportError",
+    "module": "Dependencies",
+    "description": "ImportError: cannot import name 'X' from 'Y' right after a dependency version changed. The name moved, was renamed or was removed.",
+    "root_cause": "The library removed or moved the name between versions, and the code, a test helper or another plugin still imports the old location.",
+    "resolution": "Read the changelog, import from the new location, and pin a compatible version range until the code is migrated.",
+    "fix_snippet": "pip install 'somepackage<2' && python -m pytest",
+    "tags": [
+      "python",
+      "import-error",
+      "upgrade",
+      "deprecation"
+    ],
+    "category": "dependency_or_import"
+  },
+  {
+    "id": "KB-028",
+    "title": "pytest: fixture not found because a plugin is missing",
+    "error_type": "FixtureLookupError",
+    "module": "TestConfiguration",
+    "description": "E fixture 'mocker' not found, followed by a list of available fixtures. The test runs locally but fails on CI.",
+    "root_cause": "The fixture comes from a pytest plugin (pytest-mock, pytest-asyncio, pytest-django) that is installed locally but missing from the CI test requirements, or from a conftest.py that is not collected.",
+    "resolution": "Add the plugin to the test requirements, check that conftest.py sits in or above the test directory, and run pytest from the project root.",
+    "fix_snippet": "pip install pytest-mock",
+    "tags": [
+      "pytest",
+      "fixture",
+      "plugin",
+      "conftest"
+    ],
+    "category": "dependency_or_import"
+  },
+  {
+    "id": "KB-029",
+    "title": "pytest: async def functions are not natively supported",
+    "error_type": "Failed",
+    "module": "TestConfiguration",
+    "description": "Failed: async def functions are not natively supported, or a RuntimeWarning that a coroutine was never awaited.",
+    "root_cause": "No async plugin is installed or enabled, so pytest calls the coroutine function without an event loop.",
+    "resolution": "Install pytest-asyncio (or anyio), and mark the tests or set asyncio_mode to auto in the pytest configuration.",
+    "fix_snippet": "[tool.pytest.ini_options] asyncio_mode = 'auto'",
+    "tags": [
+      "pytest",
+      "asyncio",
+      "coroutine",
+      "plugin"
+    ],
+    "category": "dependency_or_import"
+  },
+  {
+    "id": "KB-030",
+    "title": "pip: ResolutionImpossible because dependencies conflict",
+    "error_type": "ResolutionImpossible",
+    "module": "Dependencies",
+    "description": "ERROR: Cannot install A and B because these package versions have conflicting dependencies (ResolutionImpossible).",
+    "root_cause": "Two direct or transitive requirements demand incompatible versions of the same package, often after one of them released a new version.",
+    "resolution": "Read which requirements conflict, loosen or pin one side, and use a constraints or lock file so CI installs the same set every time.",
+    "fix_snippet": "pip install pip-tools && pip-compile requirements.in",
+    "tags": [
+      "pip",
+      "resolver",
+      "conflict",
+      "lockfile"
+    ],
+    "category": "dependency_or_import"
+  },
+  {
+    "id": "KB-031",
+    "title": "pip: package requires a different Python version",
+    "error_type": "RequiresPythonError",
+    "module": "Dependencies",
+    "description": "ERROR: Package 'x' requires a different Python: 3.9.18 not in '>=3.10', or No matching distribution found, on one entry of the CI Python matrix.",
+    "root_cause": "A dependency dropped support for the Python version used by that matrix entry, so pip cannot select a compatible release.",
+    "resolution": "Raise the minimum Python version in the CI matrix, or pin the dependency to the last release that supports the old version.",
+    "fix_snippet": "python-version: ['3.10', '3.11', '3.12']",
+    "tags": [
+      "pip",
+      "python-version",
+      "matrix",
+      "requires-python"
+    ],
+    "category": "dependency_or_import"
+  },
+  {
+    "id": "KB-032",
+    "title": "pytest: file or directory not found, or no tests collected",
+    "error_type": "UsageError",
+    "module": "TestConfiguration",
+    "description": "ERROR: file or directory not found: tests, or 'collected 0 items' and 'no tests ran'.",
+    "root_cause": "pytest ran from the wrong working directory, the path or file pattern does not match, or the test directory was not checked out.",
+    "resolution": "Run pytest from the project root or set testpaths in the pytest configuration, and check that file names match test_*.py.",
+    "fix_snippet": "cd backend && python -m pytest tests -q",
+    "tags": [
+      "pytest",
+      "collection",
+      "working-directory",
+      "path"
+    ],
+    "category": "environment_or_infra"
+  },
+  {
+    "id": "KB-033",
+    "title": "Deprecation warning turned into a test failure",
+    "error_type": "DeprecationWarning",
+    "module": "Dependencies",
+    "description": "DeprecationWarning or FutureWarning raised as an error because pytest runs with -W error or filterwarnings = error, usually after a dependency upgrade.",
+    "root_cause": "A dependency now emits a warning from code you call, and the strict warning filter turns it into an exception.",
+    "resolution": "Fix the deprecated call, or ignore that one specific warning in the pytest configuration until the dependency is updated.",
+    "fix_snippet": "filterwarnings = ['error', 'ignore:.*is deprecated:DeprecationWarning:somepackage']",
+    "tags": [
+      "warnings",
+      "deprecation",
+      "pytest",
+      "upgrade"
+    ],
+    "category": "dependency_or_import"
+  },
+  {
+    "id": "KB-034",
+    "title": "TypeError: unexpected keyword argument after a library upgrade",
+    "error_type": "TypeError",
+    "module": "Dependencies",
+    "description": "TypeError: f() got an unexpected keyword argument 'x', or missing 1 required positional argument, only after a dependency changed.",
+    "root_cause": "The library renamed, removed or reordered a parameter, and the call site still uses the old signature.",
+    "resolution": "Check the changelog for the new signature, update the call, and pin an upper version bound until the migration is done.",
+    "fix_snippet": "model = Estimator(new_param=1)  # use the renamed argument",
+    "tags": [
+      "type-error",
+      "signature",
+      "upgrade",
+      "python"
+    ],
+    "category": "runtime_exception"
+  },
+  {
+    "id": "KB-035",
+    "title": "pytest.raises(match=...) fails: Regex pattern did not match",
+    "error_type": "AssertionError",
+    "module": "Tests",
+    "description": "AssertionError: Regex pattern did not match. Regex: '...' Input: '...'. The exception was raised, but with different wording.",
+    "root_cause": "The library or code changed its error message, while the test still asserts the old text.",
+    "resolution": "Update the pattern to the new message or match a stable part of it, and use re.escape for literal text that contains special characters.",
+    "fix_snippet": "with pytest.raises(ValueError, match=r'single .* instance'): ...",
+    "tags": [
+      "pytest",
+      "regex",
+      "error-message",
+      "assertion"
+    ],
+    "category": "assertion_failure"
+  },
+  {
+    "id": "KB-036",
+    "title": "Failed: DID NOT RAISE the expected exception",
+    "error_type": "Failed",
+    "module": "Tests",
+    "description": "Failed: DID NOT RAISE <class 'TypeError'>. The code ran without raising the exception the test expects.",
+    "root_cause": "The behaviour changed so the invalid input is now accepted or handled earlier, or the platform or library version behaves differently (for example 32-bit builds).",
+    "resolution": "Decide whether the new behaviour is intended and update the test, or restore the validation. Mark genuinely platform-specific expectations with skipif.",
+    "fix_snippet": "@pytest.mark.skipif(sys.maxsize <= 2**32, reason='behaves differently on 32-bit')",
+    "tags": [
+      "pytest",
+      "raises",
+      "platform",
+      "assertion"
+    ],
+    "category": "assertion_failure"
+  },
+  {
+    "id": "KB-037",
+    "title": "Numeric assertion fails by a tiny difference on one platform or version",
+    "error_type": "AssertionError",
+    "module": "Numeric",
+    "description": "Mismatched elements with a maximum absolute difference around 1e-16, or 'Attributes of Series are different' (dtype), on one OS, CPU architecture or library version.",
+    "root_cause": "Floating-point results and default dtypes differ between CPU architectures, 32-bit builds and library versions, so exact equality does not hold.",
+    "resolution": "Compare with a tolerance and set explicit dtypes in the expected value.",
+    "fix_snippet": "np.testing.assert_allclose(actual, expected, rtol=1e-7)",
+    "tags": [
+      "numpy",
+      "pandas",
+      "float",
+      "dtype",
+      "platform"
+    ],
+    "category": "assertion_failure"
+  },
+  {
+    "id": "KB-038",
+    "title": "Test depends on the current time or timezone",
+    "error_type": "AssertionError",
+    "module": "TestEnvironment",
+    "description": "A date or time assertion passes locally but fails on CI near midnight, at month end, or in a different timezone or locale.",
+    "root_cause": "The test reads the real clock or the machine timezone or locale, which differ on CI runners.",
+    "resolution": "Freeze the clock in tests, use UTC everywhere, and set the timezone and locale explicitly.",
+    "fix_snippet": "@freeze_time('2026-01-15 12:00:00')",
+    "tags": [
+      "flaky",
+      "datetime",
+      "timezone",
+      "clock"
+    ],
+    "category": "environment_or_infra"
+  },
+  {
+    "id": "KB-039",
+    "title": "Test passes alone but fails in the full suite (shared state)",
+    "error_type": "AssertionError",
+    "module": "TestEnvironment",
+    "description": "A test fails only when it runs after other tests, in a different order, or in parallel (xdist), and passes when run on its own.",
+    "root_cause": "Tests share global state: module-level caches, environment variables, a database, files in a shared directory, or monkeypatches that are not undone.",
+    "resolution": "Isolate state with fixtures and tmp_path, reset globals in teardown, and run the suite in random order to find the offenders.",
+    "fix_snippet": "def test_x(tmp_path, monkeypatch): monkeypatch.setenv('MODE', 'test')",
+    "tags": [
+      "flaky",
+      "shared-state",
+      "test-order",
+      "xdist"
+    ],
+    "category": "environment_or_infra"
+  },
+  {
+    "id": "KB-040",
+    "title": "Cannot find module 'x' (Node, Jest, Vitest)",
+    "error_type": "ModuleNotFoundError",
+    "module": "Dependencies",
+    "description": "Error: Cannot find module 'x' from 'src/file.ts', or ERR_MODULE_NOT_FOUND, only on CI.",
+    "root_cause": "The package is not in package.json, dependencies were not installed on the runner, or a path alias or file extension is not resolved by the test configuration.",
+    "resolution": "Add the package to package.json, install with npm ci, and mirror the build's path aliases in the test runner configuration.",
+    "fix_snippet": "npm ci && npm test",
+    "tags": [
+      "node",
+      "javascript",
+      "module",
+      "jest",
+      "dependency"
+    ],
+    "category": "dependency_or_import"
+  },
+  {
+    "id": "KB-041",
+    "title": "Install fails because the lockfile is out of date (pnpm, npm ci, yarn)",
+    "error_type": "ERR_PNPM_OUTDATED_LOCKFILE",
+    "module": "Dependencies",
+    "description": "ERR_PNPM_OUTDATED_LOCKFILE: cannot install with frozen-lockfile because pnpm-lock.yaml is not up to date with package.json, or npm ci reports that package.json and package-lock.json are not in sync.",
+    "root_cause": "A dependency was added or changed in package.json without regenerating and committing the lockfile.",
+    "resolution": "Run the install locally to update the lockfile, commit it, and keep the frozen install in CI.",
+    "fix_snippet": "pnpm install && git add pnpm-lock.yaml",
+    "tags": [
+      "pnpm",
+      "npm",
+      "lockfile",
+      "ci",
+      "install"
+    ],
+    "category": "dependency_or_import"
+  },
+  {
+    "id": "KB-042",
+    "title": "npm ERESOLVE: unable to resolve dependency tree (peer dependencies)",
+    "error_type": "ERESOLVE",
+    "module": "Dependencies",
+    "description": "npm ERR! code ERESOLVE, Could not resolve dependency: peer react@^18 from some-plugin, after adding or upgrading a package.",
+    "root_cause": "A package declares a peer dependency range that conflicts with the version installed in the project.",
+    "resolution": "Upgrade or replace the package so the ranges agree. As a last resort use overrides or --legacy-peer-deps and note the risk.",
+    "fix_snippet": "npm install some-plugin@latest",
+    "tags": [
+      "npm",
+      "peer-dependency",
+      "eresolve",
+      "install"
+    ],
+    "category": "dependency_or_import"
+  },
+  {
+    "id": "KB-043",
+    "title": "SyntaxError: Cannot use import statement outside a module",
+    "error_type": "SyntaxError",
+    "module": "Build",
+    "description": "SyntaxError: Cannot use import statement outside a module (Jest, Node), or require() of an ES Module is not supported.",
+    "root_cause": "The test runner treats the file as CommonJS while the code or a dependency ships ES modules, because transform or module-type settings do not match.",
+    "resolution": "Configure the transform (babel-jest, ts-jest or Vitest), set the module type consistently, or let the transform process the ES-module package.",
+    "fix_snippet": "transformIgnorePatterns: ['/node_modules/(?!some-esm-package)']",
+    "tags": [
+      "jest",
+      "esm",
+      "commonjs",
+      "syntax",
+      "transform"
+    ],
+    "category": "build_or_compile"
+  },
+  {
+    "id": "KB-044",
+    "title": "TS2307: Cannot find module or its corresponding type declarations",
+    "error_type": "TS2307",
+    "module": "Build",
+    "description": "error TS2307: Cannot find module 'x' or its corresponding type declarations, in tsc or a bundler build.",
+    "root_cause": "The package or its @types package is not installed, or tsconfig paths and moduleResolution do not match the real file layout.",
+    "resolution": "Install the package and its @types, and align tsconfig paths with the bundler configuration.",
+    "fix_snippet": "npm install --save-dev @types/node && npx tsc --noEmit",
+    "tags": [
+      "typescript",
+      "tsc",
+      "types",
+      "module-resolution"
+    ],
+    "category": "build_or_compile"
+  },
+  {
+    "id": "KB-045",
+    "title": "TypeError: Cannot read properties of undefined",
+    "error_type": "TypeError",
+    "module": "Application",
+    "description": "TypeError: Cannot read properties of undefined (reading 'name') thrown from application or test code.",
+    "root_cause": "A value that is assumed to exist is undefined: an API response shape changed, a mock returns nothing, or asynchronous data has not loaded yet.",
+    "resolution": "Guard with optional chaining, fix the mock or fixture to return the expected shape, and await the data before reading it.",
+    "fix_snippet": "const name = user?.profile?.name ?? 'unknown';",
+    "tags": [
+      "javascript",
+      "undefined",
+      "type-error",
+      "mock"
+    ],
+    "category": "runtime_exception"
+  },
+  {
+    "id": "KB-046",
+    "title": "Go: [build failed] with too many arguments or undefined symbol",
+    "error_type": "CompilationError",
+    "module": "Build",
+    "description": "FAIL github.com/org/repo/pkg [build failed], with compile errors such as 'too many arguments in call to f', 'undefined: X' or 'cannot use y as type Z'.",
+    "root_cause": "A function signature or exported name changed in one package while a caller in another package or module (for example a separate enterprise or generated module) was not updated.",
+    "resolution": "Update the call sites to the new signature, run go build and go vet before pushing, and keep multi-module changes in the same pull request.",
+    "fix_snippet": "go build ./... && go vet ./...",
+    "tags": [
+      "go",
+      "compile",
+      "build-failed",
+      "signature"
+    ],
+    "category": "build_or_compile"
+  },
+  {
+    "id": "KB-047",
+    "title": "Go panic: invalid memory address or nil pointer dereference",
+    "error_type": "Panic",
+    "module": "Application",
+    "description": "panic: runtime error: invalid memory address or nil pointer dereference [signal SIGSEGV] in a test or handler.",
+    "root_cause": "A pointer, map or interface was used before initialisation, often because an error return was ignored or a test double is incomplete.",
+    "resolution": "Check the error before using the value, initialise structs and maps, and complete the mock or fake used in the test.",
+    "fix_snippet": "if err != nil { t.Fatalf(\"setup failed: %v\", err) }",
+    "tags": [
+      "go",
+      "panic",
+      "nil-pointer",
+      "mock"
+    ],
+    "category": "runtime_exception"
+  },
+  {
+    "id": "KB-048",
+    "title": "Go: WARNING: DATA RACE under go test -race",
+    "error_type": "DataRace",
+    "module": "Concurrency",
+    "description": "WARNING: DATA RACE, Read at ... Previous write at ..., followed by 'testing.go: race detected during execution of test'.",
+    "root_cause": "Two goroutines access the same variable without synchronisation, which only fails when timing makes the accesses overlap.",
+    "resolution": "Protect shared state with a mutex or a channel, or copy it per goroutine, and keep -race enabled in CI to catch regressions.",
+    "fix_snippet": "var mu sync.Mutex; mu.Lock(); defer mu.Unlock()",
+    "tags": [
+      "go",
+      "race",
+      "goroutine",
+      "flaky",
+      "concurrency"
+    ],
+    "category": "environment_or_infra"
+  },
+  {
+    "id": "KB-049",
+    "title": "Gradle: could not resolve a dependency or download an artifact",
+    "error_type": "DependencyResolutionException",
+    "module": "Dependencies",
+    "description": "Could not resolve all files for configuration, Could not GET a repository URL with status code 502 or 503, or Could not find artifact.",
+    "root_cause": "The artifact repository was temporarily unavailable or rate limiting, the version does not exist, or the repository is missing from the build configuration.",
+    "resolution": "Retry the job, cache the dependency directory, verify the version and repositories, and mirror critical artifacts if outages repeat.",
+    "fix_snippet": "./gradlew build --refresh-dependencies",
+    "tags": [
+      "gradle",
+      "maven",
+      "repository",
+      "download",
+      "flaky"
+    ],
+    "category": "dependency_or_import"
+  },
+  {
+    "id": "KB-050",
+    "title": "Java version mismatch: UnsupportedClassVersionError or invalid source release",
+    "error_type": "UnsupportedClassVersionError",
+    "module": "Build",
+    "description": "UnsupportedClassVersionError: class file version 65.0 (Java 21) was compiled with a newer runtime than the one running, or 'error: invalid source release: 21'.",
+    "root_cause": "The build or the tests run on an older JDK than the one used to compile a dependency or set in the build configuration.",
+    "resolution": "Use the same JDK in CI as in the build configuration (setup-java), or set the release or toolchain version explicitly.",
+    "fix_snippet": "uses: actions/setup-java@v4 with: { distribution: temurin, java-version: 21 }",
+    "tags": [
+      "java",
+      "jdk",
+      "class-version",
+      "setup-java"
+    ],
+    "category": "environment_or_infra"
+  },
+  {
+    "id": "KB-051",
+    "title": "Formatting or lint check failed (spotless, checkstyle, prettier, ruff, gofmt)",
+    "error_type": "CheckFailed",
+    "module": "Build",
+    "description": "Task :spotlessJavaCheck FAILED, checkstyleMain FAILED, prettier --check found issues, or ruff or gofmt report unformatted files.",
+    "root_cause": "The change was not formatted or linted with the project's tools before pushing, so the style gate fails the build before tests run.",
+    "resolution": "Run the project's auto-formatter locally and commit the result, and add a pre-commit hook so the check cannot fail in CI.",
+    "fix_snippet": "./gradlew spotlessApply  # or: npx prettier --write .  /  ruff format .",
+    "tags": [
+      "lint",
+      "format",
+      "spotless",
+      "checkstyle",
+      "prettier"
+    ],
+    "category": "build_or_compile"
+  },
+  {
+    "id": "KB-052",
+    "title": "Address already in use: port conflict between tests or services",
+    "error_type": "BindException",
+    "module": "Network",
+    "description": "java.net.BindException: Address already in use, EADDRINUSE: address already in use :::3000, or OSError: [Errno 98] Address already in use.",
+    "root_cause": "A previous test run or another service still holds the fixed port, or parallel jobs on the same runner use the same port.",
+    "resolution": "Bind to port 0 so the operating system picks a free port, close servers in teardown, and avoid fixed ports in tests.",
+    "fix_snippet": "server.listen(0);  // port 0 lets the OS pick a free port",
+    "tags": [
+      "port",
+      "network",
+      "flaky",
+      "eaddrinuse"
+    ],
+    "category": "environment_or_infra"
+  },
+  {
+    "id": "KB-053",
+    "title": "Could not find a valid Docker environment (Testcontainers, docker compose)",
+    "error_type": "IllegalStateException",
+    "module": "TestEnvironment",
+    "description": "Could not find a valid Docker environment, or Cannot connect to the Docker daemon, in a job that starts containers.",
+    "root_cause": "The runner has no Docker daemon (macOS or Windows runners, sandboxes without Docker, or a missing service container), so container-based tests cannot start.",
+    "resolution": "Run container tests only on Linux runners with Docker, use service containers for databases, or skip those tests on other platforms.",
+    "fix_snippet": "@Testcontainers(disabledWithoutDocker = true)",
+    "tags": [
+      "docker",
+      "testcontainers",
+      "runner",
+      "container"
+    ],
+    "category": "environment_or_infra"
+  },
+  {
+    "id": "KB-054",
+    "title": "Process killed with exit code 137 (out of memory)",
+    "error_type": "Killed",
+    "module": "TestEnvironment",
+    "description": "Process completed with exit code 137, or just 'Killed', with no stack trace, usually during a build or a large test run.",
+    "root_cause": "The kernel or container runtime killed the process for exceeding the memory limit of the CI runner.",
+    "resolution": "Lower parallelism, raise the memory limit if the runner allows it, split the suite, or reduce the memory the build or test uses.",
+    "fix_snippet": "pytest -n 2  # fewer parallel workers use less memory",
+    "tags": [
+      "oom",
+      "exit-code-137",
+      "memory",
+      "runner"
+    ],
     "category": "environment_or_infra"
   }
 ]

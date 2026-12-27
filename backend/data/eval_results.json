@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-22T04:51:53.899016+00:00",
+  "generated_at": "2026-12-26T22:12:51.141660+00:00",
   "index_source": "eval",
   "index_size": 30,
   "test_sets": {
@@ -15,10 +15,10 @@
           "mrr": 1.0,
           "separation_auc": 0.95,
           "misses": [],
-          "current_threshold": 0.675,
+          "current_threshold": 0.625,
           "at_current_threshold": {
-            "threshold": 0.675,
-            "recall": 0.65,
+            "threshold": 0.625,
+            "recall": 0.8,
             "wrong": 0.0,
             "negative_false_match": 0.0
           },
@@ -129,10 +129,10 @@
               "gold_rank": 2
             }
           ],
-          "current_threshold": 0.675,
+          "current_threshold": 0.625,
           "at_current_threshold": {
-            "threshold": 0.675,
-            "recall": 0.6,
+            "threshold": 0.625,
+            "recall": 0.75,
             "wrong": 0.0,
             "negative_false_match": 0.0
           },
@@ -198,80 +198,73 @@
           "scale": "cosine",
           "n_positive": 20,
           "n_negative": 6,
-          "hit_at_1": 0.9,
+          "hit_at_1": 0.95,
           "hit_at_3": 1.0,
-          "mrr": 0.95,
-          "separation_auc": 0.833,
+          "mrr": 0.967,
+          "separation_auc": 0.817,
           "misses": [
             {
-              "id": "EVAL-004",
-              "gold": "KB-001",
-              "predicted": "KB-005",
-              "top1_score": 0.345,
-              "gold_rank": 2
-            },
-            {
-              "id": "EVAL-039",
-              "gold": "KB-008",
-              "predicted": "KB-024",
-              "top1_score": 0.273,
-              "gold_rank": 2
+              "id": "EVAL-020",
+              "gold": "KB-004",
+              "predicted": "KB-020",
+              "top1_score": 0.367,
+              "gold_rank": 3
             }
           ],
-          "current_threshold": 0.35,
+          "current_threshold": 0.525,
           "at_current_threshold": {
-            "threshold": 0.35,
-            "recall": 0.9,
+            "threshold": 0.525,
+            "recall": 0.45,
             "wrong": 0.0,
-            "negative_false_match": 0.5
+            "negative_false_match": 0.167
           },
-          "suggested_threshold": 0.5,
+          "suggested_threshold": 0.4,
           "sweep": [
             {
               "threshold": 0.3,
-              "recall": 0.9,
+              "recall": 0.95,
               "wrong": 0.05,
               "negative_false_match": 0.667
             },
             {
               "threshold": 0.35,
-              "recall": 0.9,
-              "wrong": 0.0,
-              "negative_false_match": 0.5
+              "recall": 0.95,
+              "wrong": 0.05,
+              "negative_false_match": 0.667
             },
             {
               "threshold": 0.4,
-              "recall": 0.85,
-              "wrong": 0.0,
-              "negative_false_match": 0.333
-            },
-            {
-              "threshold": 0.45,
               "recall": 0.75,
               "wrong": 0.0,
               "negative_false_match": 0.333
             },
             {
+              "threshold": 0.45,
+              "recall": 0.65,
+              "wrong": 0.0,
+              "negative_false_match": 0.333
+            },
+            {
               "threshold": 0.5,
-              "recall": 0.7,
+              "recall": 0.55,
               "wrong": 0.0,
               "negative_false_match": 0.167
             },
             {
               "threshold": 0.55,
-              "recall": 0.5,
+              "recall": 0.35,
               "wrong": 0.0,
               "negative_false_match": 0.0
             },
             {
               "threshold": 0.6,
-              "recall": 0.2,
+              "recall": 0.15,
               "wrong": 0.0,
               "negative_false_match": 0.0
             },
             {
               "threshold": 0.65,
-              "recall": 0.05,
+              "recall": 0.0,
               "wrong": 0.0,
               "negative_false_match": 0.0
             },
@@ -287,24 +280,52 @@
           "scale": "bm25",
           "n_positive": 20,
           "n_negative": 6,
-          "hit_at_1": 0.9,
+          "hit_at_1": 0.7,
           "hit_at_3": 0.95,
-          "mrr": 0.935,
-          "separation_auc": 0.767,
+          "mrr": 0.817,
+          "separation_auc": 0.792,
           "misses": [
             {
               "id": "EVAL-004",
               "gold": "KB-001",
-              "predicted": "KB-012",
-              "top1_score": 4.881,
-              "gold_rank": 5
+              "predicted": "KB-005",
+              "top1_score": 8.008,
+              "gold_rank": 2
+            },
+            {
+              "id": "EVAL-010",
+              "gold": "KB-002",
+              "predicted": "KB-010",
+              "top1_score": 7.536,
+              "gold_rank": 2
+            },
+            {
+              "id": "EVAL-014",
+              "gold": "KB-003",
+              "predicted": "KB-050",
+              "top1_score": 9.824,
+              "gold_rank": null
+            },
+            {
+              "id": "EVAL-015",
+              "gold": "KB-003",
+              "predicted": "KB-017",
+              "top1_score": 11.658,
+              "gold_rank": 2
             },
             {
               "id": "EVAL-019",
               "gold": "KB-004",
               "predicted": "KB-020",
-              "top1_score": 10.199,
+              "top1_score": 13.022,
               "gold_rank": 2
+            },
+            {
+              "id": "EVAL-020",
+              "gold": "KB-004",
+              "predicted": "KB-002",
+              "top1_score": 12.078,
+              "gold_rank": 3
             }
           ]
         },
@@ -312,65 +333,73 @@
           "scale": "cosine",
           "n_positive": 20,
           "n_negative": 6,
-          "hit_at_1": 1.0,
+          "hit_at_1": 0.95,
           "hit_at_3": 1.0,
-          "mrr": 1.0,
-          "separation_auc": 0.9,
-          "misses": [],
-          "current_threshold": 0.35,
+          "mrr": 0.967,
+          "separation_auc": 0.892,
+          "misses": [
+            {
+              "id": "EVAL-020",
+              "gold": "KB-004",
+              "predicted": "KB-020",
+              "top1_score": 0.367,
+              "gold_rank": 3
+            }
+          ],
+          "current_threshold": 0.525,
           "at_current_threshold": {
-            "threshold": 0.35,
-            "recall": 0.9,
+            "threshold": 0.525,
+            "recall": 0.45,
             "wrong": 0.0,
             "negative_false_match": 0.167
           },
-          "suggested_threshold": 0.35,
+          "suggested_threshold": 0.4,
           "sweep": [
             {
               "threshold": 0.3,
               "recall": 0.95,
-              "wrong": 0.0,
-              "negative_false_match": 0.333
+              "wrong": 0.05,
+              "negative_false_match": 0.667
             },
             {
               "threshold": 0.35,
-              "recall": 0.9,
-              "wrong": 0.0,
-              "negative_false_match": 0.167
+              "recall": 0.95,
+              "wrong": 0.05,
+              "negative_false_match": 0.333
             },
             {
               "threshold": 0.4,
-              "recall": 0.85,
-              "wrong": 0.0,
-              "negative_false_match": 0.167
-            },
-            {
-              "threshold": 0.45,
               "recall": 0.75,
               "wrong": 0.0,
               "negative_false_match": 0.167
             },
             {
+              "threshold": 0.45,
+              "recall": 0.65,
+              "wrong": 0.0,
+              "negative_false_match": 0.167
+            },
+            {
               "threshold": 0.5,
-              "recall": 0.7,
+              "recall": 0.55,
               "wrong": 0.0,
               "negative_false_match": 0.167
             },
             {
               "threshold": 0.55,
-              "recall": 0.5,
+              "recall": 0.35,
               "wrong": 0.0,
               "negative_false_match": 0.0
             },
             {
               "threshold": 0.6,
-              "recall": 0.2,
+              "recall": 0.15,
               "wrong": 0.0,
               "negative_false_match": 0.0
             },
             {
               "threshold": 0.65,
-              "recall": 0.05,
+              "recall": 0.0,
               "wrong": 0.0,
               "negative_false_match": 0.0
             },
@@ -411,10 +440,10 @@
               "gold_rank": 2
             }
           ],
-          "current_threshold": 0.675,
+          "current_threshold": 0.625,
           "at_current_threshold": {
-            "threshold": 0.675,
-            "recall": 0.65,
+            "threshold": 0.625,
+            "recall": 0.7,
             "wrong": 0.0,
             "negative_false_match": 0.0
           },
@@ -518,10 +547,10 @@
               "gold_rank": 5
             }
           ],
-          "current_threshold": 0.675,
+          "current_threshold": 0.625,
           "at_current_threshold": {
-            "threshold": 0.675,
-            "recall": 0.65,
+            "threshold": 0.625,
+            "recall": 0.7,
             "wrong": 0.0,
             "negative_false_match": 0.0
           },
@@ -588,15 +617,22 @@
           "n_positive": 20,
           "n_negative": 8,
           "hit_at_1": 0.8,
-          "hit_at_3": 1.0,
-          "mrr": 0.883,
-          "separation_auc": 0.887,
+          "hit_at_3": 0.95,
+          "mrr": 0.858,
+          "separation_auc": 0.931,
           "misses": [
             {
               "id": "HARD-007",
               "gold": "KB-004",
               "predicted": "KB-002",
-              "top1_score": 0.602,
+              "top1_score": 0.58,
+              "gold_rank": 3
+            },
+            {
+              "id": "HARD-008",
+              "gold": "KB-004",
+              "predicted": "KB-020",
+              "top1_score": 0.428,
               "gold_rank": 3
             },
             {
@@ -607,69 +643,62 @@
               "gold_rank": 2
             },
             {
-              "id": "HARD-015",
-              "gold": "KB-008",
-              "predicted": "KB-026",
-              "top1_score": 0.337,
-              "gold_rank": 3
-            },
-            {
               "id": "HARD-018",
               "gold": "KB-009",
               "predicted": "KB-014",
               "top1_score": 0.364,
-              "gold_rank": 2
+              "gold_rank": null
             }
           ],
-          "current_threshold": 0.35,
+          "current_threshold": 0.525,
           "at_current_threshold": {
-            "threshold": 0.35,
-            "recall": 0.8,
-            "wrong": 0.15,
-            "negative_false_match": 0.375
+            "threshold": 0.525,
+            "recall": 0.45,
+            "wrong": 0.05,
+            "negative_false_match": 0.125
           },
-          "suggested_threshold": 0.45,
+          "suggested_threshold": 0.4,
           "sweep": [
             {
               "threshold": 0.3,
               "recall": 0.8,
               "wrong": 0.2,
-              "negative_false_match": 0.625
+              "negative_false_match": 0.75
             },
             {
               "threshold": 0.35,
               "recall": 0.8,
-              "wrong": 0.15,
+              "wrong": 0.2,
               "negative_false_match": 0.375
             },
             {
               "threshold": 0.4,
               "recall": 0.75,
-              "wrong": 0.05,
-              "negative_false_match": 0.25
+              "wrong": 0.1,
+              "negative_false_match": 0.125
             },
             {
               "threshold": 0.45,
-              "recall": 0.7,
+              "recall": 0.65,
               "wrong": 0.05,
               "negative_false_match": 0.125
             },
             {
               "threshold": 0.5,
-              "recall": 0.5,
+              "recall": 0.55,
               "wrong": 0.05,
               "negative_false_match": 0.125
             },
             {
               "threshold": 0.55,
-              "recall": 0.3,
+              "recall": 0.45,
               "wrong": 0.05,
               "negative_false_match": 0.0
             },
             {
               "threshold": 0.6,
               "recall": 0.05,
-              "wrong": 0.05,
+              "wrong": 0.0,
               "negative_false_match": 0.0
             },
             {
@@ -692,57 +721,57 @@
           "n_negative": 8,
           "hit_at_1": 0.65,
           "hit_at_3": 0.85,
-          "mrr": 0.733,
-          "separation_auc": 0.769,
+          "mrr": 0.742,
+          "separation_auc": 0.794,
           "misses": [
             {
               "id": "HARD-005",
               "gold": "KB-003",
               "predicted": "KB-017",
-              "top1_score": 10.802,
-              "gold_rank": 2
+              "top1_score": 11.658,
+              "gold_rank": null
             },
             {
               "id": "HARD-006",
               "gold": "KB-003",
               "predicted": "KB-017",
-              "top1_score": 8.68,
-              "gold_rank": 2
+              "top1_score": 9.39,
+              "gold_rank": null
             },
             {
               "id": "HARD-007",
               "gold": "KB-004",
               "predicted": "KB-020",
-              "top1_score": 10.991,
-              "gold_rank": 3
+              "top1_score": 14.287,
+              "gold_rank": 2
             },
             {
               "id": "HARD-008",
               "gold": "KB-004",
               "predicted": "KB-020",
-              "top1_score": 10.199,
-              "gold_rank": 3
-            },
-            {
-              "id": "HARD-009",
-              "gold": "KB-005",
-              "predicted": "KB-021",
-              "top1_score": 5.662,
-              "gold_rank": null
+              "top1_score": 13.022,
+              "gold_rank": 2
             },
             {
               "id": "HARD-015",
               "gold": "KB-008",
               "predicted": "KB-026",
-              "top1_score": 6.633,
-              "gold_rank": null
+              "top1_score": 7.293,
+              "gold_rank": 3
             },
             {
               "id": "HARD-018",
               "gold": "KB-009",
-              "predicted": "KB-026",
-              "top1_score": 6.494,
+              "predicted": "KB-007",
+              "top1_score": 9.293,
               "gold_rank": null
+            },
+            {
+              "id": "HARD-020",
+              "gold": "KB-010",
+              "predicted": "KB-002",
+              "top1_score": 6.965,
+              "gold_rank": 2
             }
           ]
         },
@@ -750,16 +779,30 @@
           "scale": "cosine",
           "n_positive": 20,
           "n_negative": 8,
-          "hit_at_1": 0.75,
+          "hit_at_1": 0.7,
           "hit_at_3": 0.9,
-          "mrr": 0.842,
-          "separation_auc": 0.869,
+          "mrr": 0.785,
+          "separation_auc": 0.875,
           "misses": [
+            {
+              "id": "HARD-005",
+              "gold": "KB-003",
+              "predicted": "KB-036",
+              "top1_score": 0.436,
+              "gold_rank": 5
+            },
+            {
+              "id": "HARD-006",
+              "gold": "KB-003",
+              "predicted": "KB-035",
+              "top1_score": 0.34,
+              "gold_rank": 3
+            },
             {
               "id": "HARD-007",
               "gold": "KB-004",
-              "predicted": "KB-002",
-              "top1_score": 0.602,
+              "predicted": "KB-020",
+              "top1_score": 0.504,
               "gold_rank": 3
             },
             {
@@ -767,14 +810,7 @@
               "gold": "KB-004",
               "predicted": "KB-020",
               "top1_score": 0.428,
-              "gold_rank": 2
-            },
-            {
-              "id": "HARD-009",
-              "gold": "KB-005",
-              "predicted": "KB-021",
-              "top1_score": 0.284,
-              "gold_rank": 4
+              "gold_rank": 3
             },
             {
               "id": "HARD-015",
@@ -786,60 +822,60 @@
             {
               "id": "HARD-018",
               "gold": "KB-009",
-              "predicted": "KB-014",
-              "top1_score": 0.364,
-              "gold_rank": 4
+              "predicted": "KB-007",
+              "top1_score": 0.217,
+              "gold_rank": null
             }
           ],
-          "current_threshold": 0.35,
+          "current_threshold": 0.525,
           "at_current_threshold": {
-            "threshold": 0.35,
-            "recall": 0.75,
-            "wrong": 0.15,
-            "negative_false_match": 0.25
+            "threshold": 0.525,
+            "recall": 0.35,
+            "wrong": 0.0,
+            "negative_false_match": 0.125
           },
-          "suggested_threshold": 0.45,
+          "suggested_threshold": 0.35,
           "sweep": [
             {
               "threshold": 0.3,
-              "recall": 0.75,
-              "wrong": 0.2,
-              "negative_false_match": 0.625
+              "recall": 0.7,
+              "wrong": 0.25,
+              "negative_false_match": 0.375
             },
             {
               "threshold": 0.35,
-              "recall": 0.75,
+              "recall": 0.65,
               "wrong": 0.15,
-              "negative_false_match": 0.25
+              "negative_false_match": 0.125
             },
             {
               "threshold": 0.4,
-              "recall": 0.7,
-              "wrong": 0.1,
-              "negative_false_match": 0.25
+              "recall": 0.65,
+              "wrong": 0.15,
+              "negative_false_match": 0.125
             },
             {
               "threshold": 0.45,
-              "recall": 0.65,
+              "recall": 0.55,
               "wrong": 0.05,
               "negative_false_match": 0.125
             },
             {
               "threshold": 0.5,
-              "recall": 0.5,
+              "recall": 0.45,
               "wrong": 0.05,
               "negative_false_match": 0.125
             },
             {
               "threshold": 0.55,
-              "recall": 0.3,
-              "wrong": 0.05,
+              "recall": 0.35,
+              "wrong": 0.0,
               "negative_false_match": 0.0
             },
             {
               "threshold": 0.6,
-              "recall": 0.05,
-              "wrong": 0.05,
+              "recall": 0.0,
+              "wrong": 0.0,
               "negative_false_match": 0.0
             },
             {
@@ -885,10 +921,10 @@
               "gold_rank": 2
             }
           ],
-          "current_threshold": 0.675,
+          "current_threshold": 0.625,
           "at_current_threshold": {
-            "threshold": 0.675,
-            "recall": 0.65,
+            "threshold": 0.625,
+            "recall": 0.75,
             "wrong": 0.0,
             "negative_false_match": 0.0
           },
@@ -1020,10 +1056,10 @@
               "gold_rank": 5
             }
           ],
-          "current_threshold": 0.675,
+          "current_threshold": 0.625,
           "at_current_threshold": {
-            "threshold": 0.675,
-            "recall": 0.625,
+            "threshold": 0.625,
+            "recall": 0.725,
             "wrong": 0.0,
             "negative_false_match": 0.0
           },
@@ -1089,30 +1125,30 @@
           "scale": "cosine",
           "n_positive": 40,
           "n_negative": 14,
-          "hit_at_1": 0.85,
-          "hit_at_3": 1.0,
-          "mrr": 0.917,
-          "separation_auc": 0.855,
+          "hit_at_1": 0.875,
+          "hit_at_3": 0.975,
+          "mrr": 0.912,
+          "separation_auc": 0.882,
           "misses": [
             {
-              "id": "EVAL-004",
-              "gold": "KB-001",
-              "predicted": "KB-005",
-              "top1_score": 0.345,
-              "gold_rank": 2
-            },
-            {
-              "id": "EVAL-039",
-              "gold": "KB-008",
-              "predicted": "KB-024",
-              "top1_score": 0.273,
-              "gold_rank": 2
+              "id": "EVAL-020",
+              "gold": "KB-004",
+              "predicted": "KB-020",
+              "top1_score": 0.367,
+              "gold_rank": 3
             },
             {
               "id": "HARD-007",
               "gold": "KB-004",
               "predicted": "KB-002",
-              "top1_score": 0.602,
+              "top1_score": 0.58,
+              "gold_rank": 3
+            },
+            {
+              "id": "HARD-008",
+              "gold": "KB-004",
+              "predicted": "KB-020",
+              "top1_score": 0.428,
               "gold_rank": 3
             },
             {
@@ -1123,56 +1159,49 @@
               "gold_rank": 2
             },
             {
-              "id": "HARD-015",
-              "gold": "KB-008",
-              "predicted": "KB-026",
-              "top1_score": 0.337,
-              "gold_rank": 3
-            },
-            {
               "id": "HARD-018",
               "gold": "KB-009",
               "predicted": "KB-014",
               "top1_score": 0.364,
-              "gold_rank": 2
+              "gold_rank": null
             }
           ],
-          "current_threshold": 0.35,
+          "current_threshold": 0.525,
           "at_current_threshold": {
-            "threshold": 0.35,
-            "recall": 0.85,
-            "wrong": 0.075,
-            "negative_false_match": 0.429
+            "threshold": 0.525,
+            "recall": 0.45,
+            "wrong": 0.025,
+            "negative_false_match": 0.143
           },
           "suggested_threshold": 0.4,
           "sweep": [
             {
               "threshold": 0.3,
-              "recall": 0.85,
+              "recall": 0.875,
               "wrong": 0.125,
-              "negative_false_match": 0.643
+              "negative_false_match": 0.714
             },
             {
               "threshold": 0.35,
-              "recall": 0.85,
-              "wrong": 0.075,
-              "negative_false_match": 0.429
+              "recall": 0.875,
+              "wrong": 0.125,
+              "negative_false_match": 0.5
             },
             {
               "threshold": 0.4,
-              "recall": 0.8,
-              "wrong": 0.025,
-              "negative_false_match": 0.286
+              "recall": 0.75,
+              "wrong": 0.05,
+              "negative_false_match": 0.214
             },
             {
               "threshold": 0.45,
-              "recall": 0.725,
+              "recall": 0.65,
               "wrong": 0.025,
               "negative_false_match": 0.214
             },
             {
               "threshold": 0.5,
-              "recall": 0.6,
+              "recall": 0.55,
               "wrong": 0.025,
               "negative_false_match": 0.143
             },
@@ -1184,13 +1213,13 @@
             },
             {
               "threshold": 0.6,
-              "recall": 0.125,
-              "wrong": 0.025,
+              "recall": 0.1,
+              "wrong": 0.0,
               "negative_false_match": 0.0
             },
             {
               "threshold": 0.65,
-              "recall": 0.025,
+              "recall": 0.0,
               "wrong": 0.0,
               "negative_false_match": 0.0
             },
@@ -1206,73 +1235,101 @@
           "scale": "bm25",
           "n_positive": 40,
           "n_negative": 14,
-          "hit_at_1": 0.775,
+          "hit_at_1": 0.675,
           "hit_at_3": 0.9,
-          "mrr": 0.834,
-          "separation_auc": 0.771,
+          "mrr": 0.779,
+          "separation_auc": 0.804,
           "misses": [
             {
               "id": "EVAL-004",
               "gold": "KB-001",
-              "predicted": "KB-012",
-              "top1_score": 4.881,
-              "gold_rank": 5
+              "predicted": "KB-005",
+              "top1_score": 8.008,
+              "gold_rank": 2
+            },
+            {
+              "id": "EVAL-010",
+              "gold": "KB-002",
+              "predicted": "KB-010",
+              "top1_score": 7.536,
+              "gold_rank": 2
+            },
+            {
+              "id": "EVAL-014",
+              "gold": "KB-003",
+              "predicted": "KB-050",
+              "top1_score": 9.824,
+              "gold_rank": null
+            },
+            {
+              "id": "EVAL-015",
+              "gold": "KB-003",
+              "predicted": "KB-017",
+              "top1_score": 11.658,
+              "gold_rank": 2
             },
             {
               "id": "EVAL-019",
               "gold": "KB-004",
               "predicted": "KB-020",
-              "top1_score": 10.199,
+              "top1_score": 13.022,
               "gold_rank": 2
+            },
+            {
+              "id": "EVAL-020",
+              "gold": "KB-004",
+              "predicted": "KB-002",
+              "top1_score": 12.078,
+              "gold_rank": 3
             },
             {
               "id": "HARD-005",
               "gold": "KB-003",
               "predicted": "KB-017",
-              "top1_score": 10.802,
-              "gold_rank": 2
+              "top1_score": 11.658,
+              "gold_rank": null
             },
             {
               "id": "HARD-006",
               "gold": "KB-003",
               "predicted": "KB-017",
-              "top1_score": 8.68,
-              "gold_rank": 2
+              "top1_score": 9.39,
+              "gold_rank": null
             },
             {
               "id": "HARD-007",
               "gold": "KB-004",
               "predicted": "KB-020",
-              "top1_score": 10.991,
-              "gold_rank": 3
+              "top1_score": 14.287,
+              "gold_rank": 2
             },
             {
               "id": "HARD-008",
               "gold": "KB-004",
               "predicted": "KB-020",
-              "top1_score": 10.199,
-              "gold_rank": 3
-            },
-            {
-              "id": "HARD-009",
-              "gold": "KB-005",
-              "predicted": "KB-021",
-              "top1_score": 5.662,
-              "gold_rank": null
+              "top1_score": 13.022,
+              "gold_rank": 2
             },
             {
               "id": "HARD-015",
               "gold": "KB-008",
               "predicted": "KB-026",
-              "top1_score": 6.633,
-              "gold_rank": null
+              "top1_score": 7.293,
+              "gold_rank": 3
             },
             {
               "id": "HARD-018",
               "gold": "KB-009",
-              "predicted": "KB-026",
-              "top1_score": 6.494,
+              "predicted": "KB-007",
+              "top1_score": 9.293,
               "gold_rank": null
+            },
+            {
+              "id": "HARD-020",
+              "gold": "KB-010",
+              "predicted": "KB-002",
+              "top1_score": 6.965,
+              "gold_rank": 2
             }
           ]
         },
@@ -1280,16 +1337,37 @@
           "scale": "cosine",
           "n_positive": 40,
           "n_negative": 14,
-          "hit_at_1": 0.875,
+          "hit_at_1": 0.825,
           "hit_at_3": 0.95,
-          "mrr": 0.921,
+          "mrr": 0.876,
           "separation_auc": 0.882,
           "misses": [
             {
+              "id": "EVAL-020",
+              "gold": "KB-004",
+              "predicted": "KB-020",
+              "top1_score": 0.367,
+              "gold_rank": 3
+            },
+            {
+              "id": "HARD-005",
+              "gold": "KB-003",
+              "predicted": "KB-036",
+              "top1_score": 0.436,
+              "gold_rank": 5
+            },
+            {
+              "id": "HARD-006",
+              "gold": "KB-003",
+              "predicted": "KB-035",
+              "top1_score": 0.34,
+              "gold_rank": 3
+            },
+            {
               "id": "HARD-007",
               "gold": "KB-004",
-              "predicted": "KB-002",
-              "top1_score": 0.602,
+              "predicted": "KB-020",
+              "top1_score": 0.504,
               "gold_rank": 3
             },
             {
@@ -1297,14 +1375,7 @@
               "gold": "KB-004",
               "predicted": "KB-020",
               "top1_score": 0.428,
-              "gold_rank": 2
-            },
-            {
-              "id": "HARD-009",
-              "gold": "KB-005",
-              "predicted": "KB-021",
-              "top1_score": 0.284,
-              "gold_rank": 4
+              "gold_rank": 3
             },
             {
               "id": "HARD-015",
@@ -1316,65 +1387,65 @@
             {
               "id": "HARD-018",
               "gold": "KB-009",
-              "predicted": "KB-014",
-              "top1_score": 0.364,
-              "gold_rank": 4
+              "predicted": "KB-007",
+              "top1_score": 0.217,
+              "gold_rank": null
             }
           ],
-          "current_threshold": 0.35,
+          "current_threshold": 0.525,
           "at_current_threshold": {
-            "threshold": 0.35,
-            "recall": 0.825,
-            "wrong": 0.075,
-            "negative_false_match": 0.214
+            "threshold": 0.525,
+            "recall": 0.4,
+            "wrong": 0.0,
+            "negative_false_match": 0.143
           },
           "suggested_threshold": 0.35,
           "sweep": [
             {
               "threshold": 0.3,
-              "recall": 0.85,
-              "wrong": 0.1,
+              "recall": 0.825,
+              "wrong": 0.15,
               "negative_false_match": 0.5
             },
             {
               "threshold": 0.35,
-              "recall": 0.825,
-              "wrong": 0.075,
+              "recall": 0.8,
+              "wrong": 0.1,
               "negative_false_match": 0.214
             },
             {
               "threshold": 0.4,
-              "recall": 0.775,
-              "wrong": 0.05,
-              "negative_false_match": 0.214
-            },
-            {
-              "threshold": 0.45,
               "recall": 0.7,
-              "wrong": 0.025,
+              "wrong": 0.075,
               "negative_false_match": 0.143
             },
             {
-              "threshold": 0.5,
+              "threshold": 0.45,
               "recall": 0.6,
               "wrong": 0.025,
               "negative_false_match": 0.143
             },
             {
-              "threshold": 0.55,
-              "recall": 0.4,
+              "threshold": 0.5,
+              "recall": 0.5,
               "wrong": 0.025,
+              "negative_false_match": 0.143
+            },
+            {
+              "threshold": 0.55,
+              "recall": 0.35,
+              "wrong": 0.0,
               "negative_false_match": 0.0
             },
             {
               "threshold": 0.6,
-              "recall": 0.125,
-              "wrong": 0.025,
+              "recall": 0.075,
+              "wrong": 0.0,
               "negative_false_match": 0.0
             },
             {
               "threshold": 0.65,
-              "recall": 0.025,
+              "recall": 0.0,
               "wrong": 0.0,
               "negative_false_match": 0.0
             },
