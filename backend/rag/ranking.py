@@ -12,3 +12,15 @@ def rerank(scored, bonuses, min_score, limit):
     kept = [(item, score) for item, score in scored if score >= min_score]
     kept.sort(key=lambda pair: pair[1] + bonuses.get(pair[0].id, 0.0), reverse=True)
     return kept[:limit]
+
+
+def dedupe(scored, key):
+    """Keep the best-scoring item for each distinct key (for example one failure seen in several CI jobs)."""
+    seen, out = set(), []
+    for item, score in scored:
+        k = key(item)
+        if k in seen:
+            continue
+        seen.add(k)
+        out.append((item, score))
+    return out

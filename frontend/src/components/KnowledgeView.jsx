@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { apiKnowledge } from "../api";
+import { BookOpen, Search } from "lucide-react";
 
 export default function KnowledgeView() {
   const [entries, setEntries] = useState([]);
@@ -35,7 +36,7 @@ export default function KnowledgeView() {
   return (
     <div>
       <div className="section-header">
-        <h2 className="section-title">📚 Knowledge Base</h2>
+        <h2 className="section-title" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}><BookOpen size={20} /> Knowledge Base</h2>
         <span style={{ color: "var(--text-muted)", fontSize: "0.875rem" }}>
           {entries.length} known issues
         </span>
@@ -44,7 +45,7 @@ export default function KnowledgeView() {
       <input
         className="input-field"
         style={{ width: "100%", marginBottom: "1.5rem", padding: "0.75rem 1rem" }}
-        placeholder="🔍  Search by error type, module, or tag…"
+        placeholder="Search by error type, module, or tag…"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
       />
@@ -52,7 +53,7 @@ export default function KnowledgeView() {
       <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
         {filtered.length === 0 ? (
           <div className="empty-state">
-            <div className="empty-state-icon">🔎</div>
+            <div className="empty-state-icon"><Search size={36} strokeWidth={1.5} /></div>
             <p className="empty-state-title">No matches</p>
           </div>
         ) : (

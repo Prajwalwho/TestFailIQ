@@ -119,7 +119,7 @@ def to_markdown(result, job_name=None):
     evidence = result.get("evidence") or {}
     label, pct = confidence_label(dx.get("confidence"))
 
-    title = "### 🧪 TestFailIQ diagnosis"
+    title = "### TestFailIQ diagnosis"
     if job_name:
         title += f" — `{_inline(job_name)}`"
     lines = [title, ""]

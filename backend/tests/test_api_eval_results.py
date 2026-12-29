@@ -49,7 +49,7 @@ def test_corrupt_file_returns_500_not_a_crash(tmp_path, monkeypatch):
 def test_eval_real_returns_nulls_when_nothing_was_generated(tmp_path, monkeypatch):
     monkeypatch.setattr(routes_eval, "DATA_DIR", str(tmp_path))
     body = client.get("/api/eval-real").json()
-    assert body == {"retrieval": None, "kb": None, "rag": None, "thresholds": None}
+    assert body == {"retrieval": None, "kb": None, "rag": None, "thresholds": None, "heldout": None}
 
 
 def test_eval_real_passes_existing_files_through(tmp_path, monkeypatch):

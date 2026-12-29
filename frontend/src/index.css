@@ -757,3 +757,13 @@ tbody td {
   color: var(--accent-light);
   border-color: rgba(124, 108, 250, 0.4);
 }
+
+/* Icons and evidence rows */
+.nav-btn, .tab { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; }
+.empty-state-icon { display: flex; justify-content: center; color: var(--text-muted); }
+.toast { display: flex; align-items: center; gap: 0.5rem; }
+.card-title svg, .badge svg { flex-shrink: 0; }
+.evidence-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+.source-link { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.72rem; color: var(--accent-light); text-decoration: none; }
+.source-link:hover { text-decoration: underline; }
+.evidence-note { font-size: 0.75rem; color: var(--green); }

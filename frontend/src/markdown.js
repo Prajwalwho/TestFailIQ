@@ -1,3 +1,5 @@
+import { parseResolution, prettyCategory, sourceLabel } from "./evidence";
+
 const code = (value) => String(value ?? "?").replace(/`/g, "'");
 
 export function diagnosisToMarkdown(result) {
@@ -31,8 +33,13 @@ export function diagnosisToMarkdown(result) {
   if (similar.length) {
     lines.push("", "**Similar past failures:**");
     similar.forEach((item) => {
-      const note = item.resolution ? ` — ${item.resolution}` : "";
-      lines.push(`- ${Math.round((item.similarity || 0) * 100)}% \`${code(item.test_name)}\`${note}`);
+      const { category, source, note } = parseResolution(item.resolution);
+      const parts = [];
+      if (category) parts.push(prettyCategory(category));
+      if (source) parts.push(`[${sourceLabel(source)}](${source})`);
+      if (note) parts.push(note);
+      const detail = parts.length ? ` — ${parts.join(" · ")}` : "";
+      lines.push(`- ${Math.round((item.similarity || 0) * 100)}% \`${code(item.test_name)}\`${detail}`);
     });
   }
   lines.push("", `_Model: ${dx.model_used || "unknown"}_`);

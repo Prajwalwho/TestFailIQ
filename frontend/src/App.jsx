@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Activity, BookOpen, Check, FlaskConical, Search, ThumbsDown, ThumbsUp, X } from "lucide-react";
 import "./index.css";
 import LogInput from "./components/LogInput";
 import DiagnosisCard from "./components/DiagnosisCard";
@@ -8,11 +9,18 @@ import RealEval from "./components/RealEval";
 import HeldOutEval from "./components/HeldOutEval";
 import { apiDiagnose, apiIngest, apiHealth, apiFeedback } from "./api";
 
+const NAV = [
+  { key: "diagnose", label: "Diagnose", Icon: Search },
+  { key: "knowledge", label: "Knowledge Base", Icon: BookOpen },
+  { key: "eval", label: "Evaluation", Icon: Activity },
+];
+
 function Toast({ toast }) {
   if (!toast) return null;
+  const Icon = toast.type === "success" ? Check : X;
   return (
     <div className={`toast toast-${toast.type}`}>
-      {toast.type === "success" ? "✓" : "✕"} {toast.message}
+      <Icon size={16} /> {toast.message}
     </div>
   );
 }
@@ -63,9 +71,9 @@ export default function App() {
       const data = await apiDiagnose(params);
       setResult(data);
       setTab("diagnose");
-      showToast("Diagnosis complete!", "success");
+      showToast("Diagnosis complete", "success");
     } catch (e) {
-      showToast(`Error: ${e.message}`, "error");
+      showToast(e.message, "error");
     } finally {
       setLoading(false);
     }
@@ -77,7 +85,7 @@ export default function App() {
       const data = await apiIngest(params);
       showToast(`Ingested as ${data.id}`, "success");
     } catch (e) {
-      showToast(`Error: ${e.message}`, "error");
+      showToast(e.message, "error");
     } finally {
       setLoading(false);
     }
@@ -91,7 +99,7 @@ export default function App() {
     try {
       await apiFeedback({ diagnosis_id: result.diagnosis_id, feedback: feedbackValue });
       setFeedbackGiven(feedbackValue);
-      showToast(`Feedback "${feedbackValue}" recorded for ${result.diagnosis_id}`, "success");
+      showToast(`Feedback "${feedbackValue}" recorded`, "success");
     } catch (e) {
       showToast(`Feedback error: ${e.message}`, "error");
     }
@@ -99,11 +107,12 @@ export default function App() {
 
   return (
     <div className="app">
-      {/* ── Header ── */}
       <header className="header">
         <div className="header-inner">
           <div className="header-logo">
-            <div className="logo-icon">🧪</div>
+            <div className="logo-icon">
+              <FlaskConical size={20} color="#fff" strokeWidth={2.2} />
+            </div>
             <div>
               <span className="logo-text">TestFailIQ</span>
               <span className="logo-sub">AI-powered test failure analysis</span>
@@ -111,17 +120,13 @@ export default function App() {
           </div>
 
           <nav className="header-nav">
-            {[
-              { key: "diagnose", label: "🔍 Diagnose" },
-              { key: "knowledge", label: "📚 Knowledge Base" },
-              { key: "eval", label: "📊 Evaluation" },
-            ].map(({ key, label }) => (
+            {NAV.map(({ key, label, Icon }) => (
               <button
                 key={key}
                 className={`nav-btn ${tab === key ? "active" : ""}`}
                 onClick={() => setTab(key)}
               >
-                {label}
+                <Icon size={15} /> {label}
               </button>
             ))}
           </nav>
@@ -139,9 +144,7 @@ export default function App() {
         </div>
       </header>
 
-      {/* ── Main Content ── */}
       <main className="main-content">
-        {/* ── Diagnose tab ── */}
         {tab === "diagnose" && (
           <>
             <LogInput onDiagnose={handleDiagnose} onIngest={handleIngest} loading={loading} />
@@ -150,7 +153,7 @@ export default function App() {
               <div className="page-loading" style={{ minHeight: "20vh" }}>
                 <div className="spinner" style={{ width: 40, height: 40, borderWidth: 3 }} />
                 <span style={{ color: "var(--text-secondary)" }}>
-                  Running RAG pipeline — retrieving evidence and generating diagnosis…
+                  Running the pipeline: retrieving evidence and generating a diagnosis…
                 </span>
               </div>
             )}
@@ -162,7 +165,6 @@ export default function App() {
                   <SimilarFailures evidence={result.evidence} />
                 </div>
 
-                {/* Feedback row */}
                 <div className="card">
                   <div className="feedback-row">
                     <span>Was this diagnosis helpful?</span>
@@ -171,18 +173,18 @@ export default function App() {
                       disabled={feedbackGiven !== null}
                       onClick={() => handleFeedback("correct")}
                     >
-                      👍 Yes, correct
+                      <ThumbsUp size={14} /> Yes, correct
                     </button>
                     <button
                       className="btn btn-danger btn-sm"
                       disabled={feedbackGiven !== null}
                       onClick={() => handleFeedback("incorrect")}
                     >
-                      👎 No, incorrect
+                      <ThumbsDown size={14} /> No, incorrect
                     </button>
                     <span style={{ marginLeft: "auto", fontSize: "0.75rem", color: "var(--text-muted)" }}>
                       {feedbackGiven
-                        ? `Recorded as "${feedbackGiven}" — see the Evaluation tab`
+                        ? `Recorded as "${feedbackGiven}"`
                         : "Feedback re-orders future matches and is counted in the Evaluation tab"}
                     </span>
                   </div>
@@ -192,7 +194,9 @@ export default function App() {
 
             {!result && !loading && (
               <div className="empty-state">
-                <div className="empty-state-icon">🧬</div>
+                <div className="empty-state-icon">
+                  <Search size={40} strokeWidth={1.5} />
+                </div>
                 <p className="empty-state-title">Ready to investigate</p>
                 <p className="empty-state-sub">
                   Paste a CI log above or pick a quick sample, then hit <strong>Run Diagnosis</strong>.
@@ -202,10 +206,8 @@ export default function App() {
           </>
         )}
 
-        {/* ── Knowledge Base tab ── */}
         {tab === "knowledge" && <KnowledgeView />}
 
-        {/* ── Evaluation tab ── */}
         {tab === "eval" && (
           <>
             <RealEval />

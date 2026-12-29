@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Activity, RefreshCw } from "lucide-react";
 import { apiEvalReal, apiMetrics } from "../api";
 
 const pct = (x) => (x === null || x === undefined ? "–" : `${Math.round(x * 100)}%`);
@@ -20,11 +21,12 @@ const LABELS = {
   "embedding / full": "Embeddings · full text (test, module, error, stack)",
   "embedding / no_names": "Embeddings · without test and module names",
   "embedding / no_names_norm": "Embeddings · names removed, numbers normalised",
-  "embedding / error_only": "Embeddings · error line only (used by the app)",
-  "embedding / error_norm": "Embeddings · error line, quoted names masked",
+  "embedding / error_only": "Embeddings · error line only",
+  "embedding / error_norm": "Embeddings · error line, quoted names masked (used by the app)",
   "embedding / raw_head": "Embeddings · raw log head",
   "bm25 / no_names": "BM25 keyword search",
   "hybrid / no_names": "Hybrid (embeddings + BM25)",
+  "kb embedding / error_norm": "Knowledge base · embeddings (used by the app)",
   "majority class (baseline)": "Chance (always guess the largest class)",
 };
 
@@ -63,6 +65,27 @@ function SystemsTable({ systems }) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+function HeldOutBlock({ h }) {
+  const sim = h.similar_at_threshold;
+  const kb = h.kb_at_threshold;
+  return (
+    <>
+      <p style={muted}>
+        These {h.queries} logs were collected and labeled after the retrieval variant, the knowledge base and the
+        thresholds were frozen, so nothing was tuned on them. The tables above were tuned on earlier logs and are
+        optimistic; this is the number to trust.
+      </p>
+      <SystemsTable systems={h.similar} />
+      <p style={{ ...muted, marginTop: "0.75rem" }}>Knowledge base on the same logs:</p>
+      <SystemsTable systems={h.kb} />
+      <p style={muted}>
+        At the frozen thresholds, similar-failure matches were right {pct(sim?.precision)} of the time
+        ({sim?.answered} answers) and knowledge-base matches {pct(kb?.precision)} ({kb?.answered} answers).
+      </p>
+    </>
   );
 }
 
@@ -157,15 +180,16 @@ export default function RealEval() {
 
   const retrieval = data?.retrieval;
   const kb = data?.kb;
+  const heldout = data?.heldout;
   const rag = data?.rag;
   const thresholds = data?.thresholds;
-  const nothing = data && !retrieval && !kb && !rag && !thresholds;
+  const nothing = data && !retrieval && !kb && !heldout && !rag && !thresholds;
 
   return (
     <div className="card" style={{ marginBottom: "1.25rem" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div className="card-title">📈 Results on real CI failures</div>
-        <button className="btn btn-ghost btn-sm" onClick={load}>↻ Reload</button>
+        <div className="card-title"><Activity size={14} /> Results on real CI failures</div>
+        <button className="btn btn-ghost btn-sm" onClick={load}><RefreshCw size={13} /> Reload</button>
       </div>
 
       <p style={muted}>
@@ -189,6 +213,11 @@ export default function RealEval() {
       {kb && (
         <Section title={`Knowledge-base retrieval (${kb.kb_entries} entries, ${kb.queries} labeled failures)`}>
           <SystemsTable systems={kb.systems} />
+        </Section>
+      )}
+      {heldout && (
+        <Section title="Held-out check (logs never used for tuning)">
+          <HeldOutBlock h={heldout} />
         </Section>
       )}
       {rag && (

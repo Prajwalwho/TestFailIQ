@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Check, ClipboardList, Copy, FileText, ListChecks, Package, Target, Terminal, Zap } from "lucide-react";
 import { diagnosisToMarkdown } from "../markdown";
 
 function ConfidenceBar({ value }) {
@@ -43,27 +44,35 @@ export default function DiagnosisCard({ result }) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
-      {/* Parsed log info */}
       <div className="card" style={{ padding: "1rem 1.25rem" }}>
         <div className="card-title" style={{ marginBottom: "0.75rem" }}>
-          📋 Parsed Failure
+          <ClipboardList size={14} /> Parsed Failure
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-          <span className="badge badge-error">⚡ {parsed_log.error_type}</span>
-          <span className="badge badge-info">📦 {parsed_log.module}</span>
-          <span className="badge badge-accent">🧪 {parsed_log.test_name}</span>
+          <span className="badge badge-error"><Zap size={12} /> {parsed_log.error_type}</span>
+          <span className="badge badge-info"><Package size={12} /> {parsed_log.module}</span>
+          <span className="badge badge-accent"><FileText size={12} /> {parsed_log.test_name}</span>
         </div>
         <div style={{ marginTop: "0.75rem", fontSize: "0.8rem", color: "var(--text-muted)" }}>
           {parsed_log.error_message}
         </div>
       </div>
 
-      {/* Root Cause */}
       <div className="card">
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div className="card-title">🎯 Root Cause</div>
+          <div className="card-title"><Target size={14} /> Root Cause</div>
           <button className="btn btn-ghost btn-sm" onClick={copyMarkdown}>
-            {copyState === "copied" ? "✓ Copied" : copyState === "failed" ? "Copy failed" : "Copy as Markdown"}
+            {copyState === "copied" ? (
+              <>
+                <Check size={13} /> Copied
+              </>
+            ) : copyState === "failed" ? (
+              "Copy failed"
+            ) : (
+              <>
+                <Copy size={13} /> Copy as Markdown
+              </>
+            )}
           </button>
         </div>
         <p className="root-cause-text">{diagnosis.root_cause}</p>
@@ -94,9 +103,8 @@ export default function DiagnosisCard({ result }) {
         </div>
       </div>
 
-      {/* Next Steps */}
       <div className="card">
-        <div className="card-title">🛠️ Next Steps</div>
+        <div className="card-title"><ListChecks size={14} /> Next Steps</div>
         {diagnosis.next_steps?.length > 0 ? (
           <ul className="steps-list">
             {diagnosis.next_steps.map((step, i) => (
@@ -113,10 +121,9 @@ export default function DiagnosisCard({ result }) {
         )}
       </div>
 
-      {/* Fix Snippet */}
       {diagnosis.fix_snippet && (
         <div className="card">
-          <div className="card-title">💊 Fix Snippet</div>
+          <div className="card-title"><Terminal size={14} /> Fix Snippet</div>
           <pre className="code-block">{diagnosis.fix_snippet}</pre>
         </div>
       )}

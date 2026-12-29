@@ -17,6 +17,7 @@ REAL_FILES = {
     "kb": "eval_real_kb_results.json",       # knowledge-base retrieval on real logs
     "rag": "eval_rag_results.json",          # RAG vs no-RAG ablation
     "thresholds": "thresholds.json",         # relevance thresholds and confidence calibration
+    "heldout": "eval_heldout_results.json",  # frozen held-out evaluation
 }
 
 

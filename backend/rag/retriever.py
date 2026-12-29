@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 from ingestion.log_parser import ParsedLog
-from rag.ranking import rerank
+from rag.ranking import dedupe, rerank
 from storage.faiss_store import FailureRecord, get_store
 from storage.feedback_signal import get_adjustments
 from storage.knowledge_base import KnowledgeEntry, get_kb
@@ -62,7 +62,8 @@ def retrieve(parsed_log: ParsedLog, top_k: int = 5, kb_top_k: int = 3) -> Retrie
     adjustments = get_adjustments()
 
     similar_failures = rerank(
-        get_store().search(search_text, top_k=top_k * 3), adjustments.failures, SIMILAR_MIN_SCORE, top_k)
+        get_store().search(search_text, top_k=top_k * 3), adjustments.failures, SIMILAR_MIN_SCORE, top_k * 3)
+    similar_failures = dedupe(similar_failures, lambda r: (r.error_type, r.error_message))[:top_k]
     kb_matches = rerank(
         get_kb().search(search_text, top_k=kb_top_k * 3), adjustments.kb, KB_MIN_SCORE, kb_top_k)
 

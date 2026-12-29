@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { FlaskConical, Inbox, Search, Upload } from "lucide-react";
 import SAMPLE_LOGS from "../sampleLogs";
 import { prepareLog } from "../logPrep";
 
@@ -55,7 +56,7 @@ export default function LogInput({ onDiagnose, onIngest, loading }) {
   return (
     <div className="card log-input-section">
       <div className="card-title">
-        <span>🔍</span> CI / Test Log Input
+        <Search size={14} /> CI / Test Log Input
       </div>
 
       {CAN_INGEST && (
@@ -64,13 +65,13 @@ export default function LogInput({ onDiagnose, onIngest, loading }) {
             className={`tab ${mode === "diagnose" ? "active" : ""}`}
             onClick={() => setMode("diagnose")}
           >
-            🧪 Diagnose
+            <FlaskConical size={15} /> Diagnose
           </button>
           <button
             className={`tab ${mode === "ingest" ? "active" : ""}`}
             onClick={() => setMode("ingest")}
           >
-            📥 Add to History
+            <Inbox size={15} /> Add to History
           </button>
         </div>
       )}
@@ -148,14 +149,14 @@ E   ModuleNotFoundError: No module named 'tests.common'`}
               {mode === "diagnose" ? "Diagnosing…" : "Ingesting…"}
             </>
           ) : mode === "diagnose" ? (
-            "→ Run Diagnosis"
+            "Run Diagnosis"
           ) : (
-            "→ Add to Index"
+            "Add to Index"
           )}
         </button>
 
         <label className="btn btn-ghost">
-          Upload log file
+          <Upload size={15} /> Upload log file
           <input
             type="file"
             accept=".log,.txt,text/plain"

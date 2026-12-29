@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { apiEvalResults } from "../api";
+import { RefreshCw, Target } from "lucide-react";
 
 const pct = (x) => (x === null || x === undefined ? "–" : `${Math.round(x * 100)}%`);
 const BORDER = "var(--border, rgba(255,255,255,0.1))";
@@ -128,8 +129,8 @@ export default function HeldOutEval() {
   return (
     <div className="card" style={{ marginBottom: "1.25rem" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div className="card-title">🎯 Held-out retrieval evaluation</div>
-        <button className="btn btn-ghost btn-sm" onClick={load}>↻ Reload</button>
+        <div className="card-title"><Target size={14} /> Synthetic held-out evaluation</div>
+        <button className="btn btn-ghost btn-sm" onClick={load}><RefreshCw size={13} /> Reload</button>
       </div>
 
       {data === undefined && <p style={{ color: "var(--text-muted)" }}>Loading…</p>}

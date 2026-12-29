@@ -1,3 +1,6 @@
+import { BookOpen, ExternalLink, History, Inbox, Search } from "lucide-react";
+import { parseResolution, prettyCategory, sourceLabel } from "../evidence";
+
 function SimScore({ score }) {
   const pct = Math.round(score * 100);
   const color =
@@ -16,16 +19,31 @@ function SimScore({ score }) {
   );
 }
 
+function EvidenceRow({ resolution }) {
+  const { category, source, note } = parseResolution(resolution);
+  if (!category && !source && !note) return null;
+  return (
+    <div className="evidence-row">
+      {category && <span className="badge badge-success">{prettyCategory(category)}</span>}
+      {source && (
+        <a className="source-link" href={source} target="_blank" rel="noopener noreferrer">
+          <ExternalLink size={12} /> {sourceLabel(source)}
+        </a>
+      )}
+      {note && <span className="evidence-note">{note}</span>}
+    </div>
+  );
+}
+
 export default function SimilarFailures({ evidence }) {
   if (!evidence) return null;
   const { similar_failures, kb_matches } = evidence;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
-      {/* Similar historical failures */}
       <div className="card">
         <div className="card-title">
-          🔁 Similar Historical Failures
+          <History size={14} /> Similar Historical Failures
           <span className="badge badge-accent" style={{ marginLeft: "auto" }}>
             {similar_failures.length}
           </span>
@@ -33,7 +51,9 @@ export default function SimilarFailures({ evidence }) {
 
         {similar_failures.length === 0 ? (
           <div className="empty-state" style={{ padding: "1.5rem" }}>
-            <div className="empty-state-icon">🔍</div>
+            <div className="empty-state-icon">
+              <Search size={32} strokeWidth={1.5} />
+            </div>
             <p className="empty-state-title">No similar failures found</p>
             <p className="empty-state-sub">This may be a novel issue.</p>
           </div>
@@ -56,34 +76,15 @@ export default function SimilarFailures({ evidence }) {
                 {f.error_message?.slice(0, 100)}
                 {f.error_message?.length > 100 ? "…" : ""}
               </div>
-              {f.resolution && (
-                <div
-                  style={{
-                    marginTop: "0.5rem",
-                    fontSize: "0.75rem",
-                    color: "var(--green)",
-                    background: "var(--green-glow)",
-                    padding: "0.35rem 0.6rem",
-                    borderRadius: "var(--radius-sm)",
-                  }}
-                >
-                  ✓ {f.resolution}
-                </div>
-              )}
-              <div style={{ marginTop: "0.4rem", fontSize: "0.7rem", color: "var(--text-muted)" }}>
-                {new Date(f.timestamp).toLocaleDateString("en-US", {
-                  month: "short", day: "numeric", year: "numeric",
-                })}
-              </div>
+              <EvidenceRow resolution={f.resolution} />
             </div>
           ))
         )}
       </div>
 
-      {/* KB Matches */}
       <div className="card">
         <div className="card-title">
-          📚 Knowledge Base Matches
+          <BookOpen size={14} /> Knowledge Base Matches
           <span className="badge badge-info" style={{ marginLeft: "auto" }}>
             {kb_matches.length}
           </span>
@@ -91,7 +92,9 @@ export default function SimilarFailures({ evidence }) {
 
         {kb_matches.length === 0 ? (
           <div className="empty-state" style={{ padding: "1.5rem" }}>
-            <div className="empty-state-icon">📭</div>
+            <div className="empty-state-icon">
+              <Inbox size={32} strokeWidth={1.5} />
+            </div>
             <p className="empty-state-title">No KB matches</p>
           </div>
         ) : (
