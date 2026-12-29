@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { diagnosisToMarkdown } from "../markdown";
+
 function ConfidenceBar({ value }) {
   const pct = Math.round(value * 100);
   const cls =
@@ -21,9 +24,22 @@ function ConfidenceBar({ value }) {
 }
 
 export default function DiagnosisCard({ result }) {
+  const [copyState, setCopyState] = useState("idle"); // idle | copied | failed
   if (!result) return null;
 
-  const { parsed_log, diagnosis } = result;
+  const { parsed_log, diagnosis, evidence, redactions } = result;
+  const matches = evidence?.similar_failures?.length || 0;
+  const issues = evidence?.kb_matches?.length || 0;
+
+  async function copyMarkdown() {
+    try {
+      await navigator.clipboard.writeText(diagnosisToMarkdown(result));
+      setCopyState("copied");
+    } catch {
+      setCopyState("failed");
+    }
+    setTimeout(() => setCopyState("idle"), 2000);
+  }
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
@@ -44,7 +60,12 @@ export default function DiagnosisCard({ result }) {
 
       {/* Root Cause */}
       <div className="card">
-        <div className="card-title">🎯 Root Cause</div>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div className="card-title">🎯 Root Cause</div>
+          <button className="btn btn-ghost btn-sm" onClick={copyMarkdown}>
+            {copyState === "copied" ? "✓ Copied" : copyState === "failed" ? "Copy failed" : "Copy as Markdown"}
+          </button>
+        </div>
         <p className="root-cause-text">{diagnosis.root_cause}</p>
         <p className="explanation-text">{diagnosis.explanation}</p>
         <div className="divider" />
@@ -55,10 +76,21 @@ export default function DiagnosisCard({ result }) {
             fontSize: "0.75rem",
             color: "var(--text-muted)",
             display: "flex",
-            gap: "1rem",
+            flexDirection: "column",
+            gap: "0.3rem",
           }}
         >
           <span>Model: <code style={{ color: "var(--accent-light)" }}>{diagnosis.model_used}</code></span>
+          <span>
+            {matches + issues > 0
+              ? `Retrieval found ${matches} similar past failure${matches === 1 ? "" : "s"} and ${issues} known issue${issues === 1 ? "" : "s"}.`
+              : "No close past failure or known issue was found, so this diagnosis comes from the log alone."}
+          </span>
+          {redactions > 0 && (
+            <span>
+              {redactions} secret-like value{redactions === 1 ? " was" : "s were"} masked before analysis.
+            </span>
+          )}
         </div>
       </div>
 

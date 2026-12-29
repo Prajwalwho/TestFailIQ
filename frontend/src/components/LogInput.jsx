@@ -1,8 +1,10 @@
 import { useState } from "react";
 import SAMPLE_LOGS from "../sampleLogs";
+import { prepareLog } from "../logPrep";
 
 // "Add to History" is an admin feature: hidden unless the app is built with VITE_ENABLE_INGEST=true.
 const CAN_INGEST = import.meta.env.VITE_ENABLE_INGEST === "true";
+const MAX_FILE_BYTES = 20_000_000;
 
 export default function LogInput({ onDiagnose, onIngest, loading }) {
   const [logText, setLogText] = useState("");
@@ -11,20 +13,37 @@ export default function LogInput({ onDiagnose, onIngest, loading }) {
   const [knownIssueId, setKnownIssueId] = useState("");
   const [resolution, setResolution] = useState("");
   const [modeState, setMode] = useState("diagnose"); // "diagnose" | "ingest"
+  const [notice, setNotice] = useState("");
   const mode = CAN_INGEST ? modeState : "diagnose";
+
+  async function loadFile(file) {
+    if (!file) return;
+    if (file.size > MAX_FILE_BYTES) {
+      setNotice("That file is larger than 20 MB. Please paste only the failing part.");
+      return;
+    }
+    try {
+      setLogText(await file.text());
+      setNotice(`Loaded ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB).`);
+    } catch {
+      setNotice("Could not read that file.");
+    }
+  }
 
   function handleSubmit() {
     if (!logText.trim()) return;
+    const { text, trimmed } = prepareLog(logText);
+    setNotice(trimmed ? "The log was long, so only the part around the failures was sent." : "");
 
     if (mode === "diagnose") {
       onDiagnose({
-        log_text: logText,
+        log_text: text,
         test_name: testName || undefined,
         module: module || undefined,
       });
     } else {
       onIngest({
-        log_text: logText,
+        log_text: text,
         test_name: testName || undefined,
         module: module || undefined,
         known_issue_id: knownIssueId.trim() || undefined,
@@ -71,12 +90,17 @@ export default function LogInput({ onDiagnose, onIngest, loading }) {
 
       <textarea
         className="log-textarea"
-        placeholder={`Paste your CI log or test failure output here…
+        placeholder={`Paste your CI log or test failure output here, or drop a .log file onto this box…
 
 Example:
 E   ModuleNotFoundError: No module named 'tests.common'`}
         value={logText}
         onChange={(e) => setLogText(e.target.value)}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault();
+          loadFile(e.dataTransfer.files?.[0]);
+        }}
       />
 
       <div className="input-row">
@@ -130,6 +154,19 @@ E   ModuleNotFoundError: No module named 'tests.common'`}
           )}
         </button>
 
+        <label className="btn btn-ghost">
+          Upload log file
+          <input
+            type="file"
+            accept=".log,.txt,text/plain"
+            hidden
+            onChange={(e) => {
+              loadFile(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+        </label>
+
         {logText && (
           <button
             className="btn btn-ghost"
@@ -139,6 +176,7 @@ E   ModuleNotFoundError: No module named 'tests.common'`}
               setModule("");
               setKnownIssueId("");
               setResolution("");
+              setNotice("");
             }}
           >
             Clear
@@ -149,6 +187,10 @@ E   ModuleNotFoundError: No module named 'tests.common'`}
           {logText.split("\n").length} lines
         </span>
       </div>
+
+      {notice && (
+        <p style={{ fontSize: "0.75rem", color: "var(--text-secondary)", marginTop: "0.5rem" }}>{notice}</p>
+      )}
 
       <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "0.75rem" }}>
         Logs are analysed by a hosted LLM (Groq). Common secrets such as tokens, passwords and emails are masked
