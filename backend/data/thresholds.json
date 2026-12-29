@@ -1,136 +1,136 @@
 {
-  "generated_at": "2026-12-27T04:35:20.373453+00:00",
+  "generated_at": "2026-12-29T18:13:22.046162+00:00",
   "variant": "error_norm",
   "similar_min": 0.6,
-  "kb_display_min": 0.525,
-  "kb_prompt_min": 0.525,
+  "kb_display_min": 0.425,
+  "kb_prompt_min": 0.425,
   "calibration": [
     {
       "threshold": 0.3,
-      "precision": 0.464,
-      "answered": 79
+      "precision": 0.468,
+      "answered": 124
     },
     {
       "threshold": 0.325,
-      "precision": 0.464,
-      "answered": 79
+      "precision": 0.468,
+      "answered": 124
     },
     {
       "threshold": 0.35,
-      "precision": 0.464,
-      "answered": 79
+      "precision": 0.468,
+      "answered": 124
     },
     {
       "threshold": 0.375,
-      "precision": 0.464,
-      "answered": 77
+      "precision": 0.468,
+      "answered": 124
     },
     {
       "threshold": 0.4,
-      "precision": 0.464,
-      "answered": 76
+      "precision": 0.472,
+      "answered": 123
     },
     {
       "threshold": 0.425,
       "precision": 0.479,
-      "answered": 73
+      "answered": 117
     },
     {
       "threshold": 0.45,
-      "precision": 0.486,
-      "answered": 70
+      "precision": 0.487,
+      "answered": 115
     },
     {
       "threshold": 0.475,
-      "precision": 0.54,
-      "answered": 63
+      "precision": 0.51,
+      "answered": 107
     },
     {
       "threshold": 0.5,
-      "precision": 0.557,
-      "answered": 61
+      "precision": 0.51,
+      "answered": 99
     },
     {
       "threshold": 0.525,
-      "precision": 0.564,
-      "answered": 60
+      "precision": 0.519,
+      "answered": 96
     },
     {
       "threshold": 0.55,
-      "precision": 0.564,
-      "answered": 57
+      "precision": 0.519,
+      "answered": 91
     },
     {
       "threshold": 0.575,
-      "precision": 0.579,
-      "answered": 54
+      "precision": 0.531,
+      "answered": 85
     },
     {
       "threshold": 0.6,
-      "precision": 0.579,
-      "answered": 53
+      "precision": 0.531,
+      "answered": 83
     },
     {
       "threshold": 0.625,
-      "precision": 0.579,
-      "answered": 50
+      "precision": 0.531,
+      "answered": 79
     },
     {
       "threshold": 0.65,
-      "precision": 0.579,
-      "answered": 47
+      "precision": 0.531,
+      "answered": 73
     },
     {
       "threshold": 0.675,
-      "precision": 0.579,
-      "answered": 42
+      "precision": 0.531,
+      "answered": 67
     },
     {
       "threshold": 0.7,
-      "precision": 0.579,
-      "answered": 38
+      "precision": 0.531,
+      "answered": 63
     },
     {
       "threshold": 0.725,
-      "precision": 0.579,
-      "answered": 34
+      "precision": 0.531,
+      "answered": 56
     },
     {
       "threshold": 0.75,
-      "precision": 0.579,
-      "answered": 30
+      "precision": 0.531,
+      "answered": 51
     },
     {
       "threshold": 0.775,
-      "precision": 0.579,
-      "answered": 29
+      "precision": 0.531,
+      "answered": 49
     },
     {
       "threshold": 0.8,
-      "precision": 0.579,
-      "answered": 24
+      "precision": 0.531,
+      "answered": 44
     }
   ],
   "data": {
-    "labeled_failures": 49,
-    "unknown_failures": 30
+    "labeled_failures": 91,
+    "unknown_failures": 33
   },
   "at_chosen": {
     "similar": {
       "threshold": 0.6,
-      "answered": 53,
-      "precision": 0.604,
-      "recall": 0.653,
-      "f1": 0.627,
-      "f05": 0.613
+      "answered": 83,
+      "precision": 0.566,
+      "recall": 0.516,
+      "f1": 0.54,
+      "f05": 0.556
     },
     "kb": {
-      "threshold": 0.525,
-      "answered": 27,
-      "precision": 0.481,
-      "recall": 0.265,
-      "f1": 0.342,
-      "f05": 0.414
+      "threshold": 0.425,
+      "answered": 84,
+      "precision": 0.488,
+      "recall": 0.451,
+      "f1": 0.469,
+      "f05": 0.48
     }
   }
 }
